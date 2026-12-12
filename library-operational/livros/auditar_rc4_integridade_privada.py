@@ -106,7 +106,7 @@ def auditar_rc4_lote_privado(arquivos, relatorio):
                     or diagnostic.get("bloquear_importacao") is not True):
                 raise ValueError("rc4_diagnostico_ou_manifesto_invalido")
             files = seal.get("files")
-            if (seal.get("algorithm") != "sha256"
+            if (seal.get("algorithm") != "SHA-256"
                     or not isinstance(files, dict) or not files
                     or "rc4/selo.json" in files):
                 raise ValueError("rc4_selo_invalido")
