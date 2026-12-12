@@ -43,3 +43,16 @@ O verificador `macroetapa-gate.mjs` e seus testes validam invariantes observáve
 Não se exigem todos os módulos ou todos os itens ambíguos para um recorte de piloto expressamente limitado; entretanto, as salvaguardas do recorte publicado continuam obrigatórias. A aprovação documental prévia do proprietário não equivale a homologação técnica.
 
 Referências: `PLANO-PUBLICACAO.json`, `SOURCE-POLICY.json`, `prontidao-livros-checkpoint.json`, `etapa19-7-19-9-auditoria-159-checkpoint.json` e `macroetapa-11-frentes-checkpoint.json`.
+
+
+## Atualização da autorização geral e testes de 12/12/2026
+
+O responsável autorizou prosseguir com os trabalhos, inclusive a preparação de publicação. A autorização geral **não equivale a evidência técnica de homologação**. O8 segue não aprovada; O9 não pode ser executada enquanto faltar qualquer gate.
+
+- Contrato bilateral: comparação imutável Hub ↔ Extractor em ambas as direções passou no CI, apenas com fixtures sintéticas.
+- Nos seis ZIPs fornecidos: 4.403 identidades únicas, fonte e âncora corretas, 4.313 campos positivos de página declarada e 90 ausentes (45 XGE, 45 TCE). Nenhum ZIP inclui PDF. Página declarada não certifica fidelidade ao conteúdo.
+- Causas RC4 no lote: seis snapshots ausentes e integridade de release divergente; revisão 1.9 bloqueada nos seis; cinco com escopo/contrato incompatível e contrato local exato ausente; três com edição não confirmada. Seis hashes e selos conferidos, sem remissão automática desses bloqueios.
+- Regressões: workflow de consulta privada com 101 testes Python sintéticos por repositório incluindo o novo auditor de localizadores, política de fontes preservada e sem conteúdos dos livros no GitHub.
+- Não há backend/IAM de produção ou ambiente autenticado real homologados por esta execução. Nenhuma alteração em Firebase ou no site público.
+
+**Pendências bloqueantes:** validar o contrato nativo real e os snapshots sem falsificação; fechar escopo/edições dos ZIPs; demonstrar regras, isolamento Mestre/Jogador, revogação, persistência, testes normativos e rollback no recorte a lançar; obter decisão O8 favorável. A publicação O9 somente ocorre quando todos esses requisitos estiverem comprovados.
