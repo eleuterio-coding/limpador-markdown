@@ -14,7 +14,11 @@
     "hashes_iguais_ao_checkpoint_privado_anterior": 6,
     "selos_rc4_internos_conferidos": 6,
     "rc4_snapshot_ausente": 6,
-    "igualdade_preflight_historico_19_2": "nao_comprovada_ausencia_manifesto_original"
+    "igualdade_preflight_historico_19_2": "confirmada_com_seis_hashes_tamanhos_e_contagens_do_relatorio_preflight19_2_recuperado",
+    "origem_relatorio_historico": "preflight19-2-resultado.json presente no acervo privado do proprio projeto; arquivo lido e conferido",
+    "manifesto_privado_bruto": "nao_materializado",
+    "divergencias_ao_relatorio_historico": 0,
+    "validacao_historica_nao_e_homologacao": true
   },
   "consulta_e_taxonomia": {
     "candidatos_19_6": 4191,
@@ -50,8 +54,8 @@
     {
       "id": "B",
       "foco": "preflight_RC4",
-      "observado": "6 hashes iguais ao checkpoint privado anterior e 6 selos RC4 validos",
-      "falta": "manifesto SHA 19.2 original, snapshot RC4 compativel e decisao de gates",
+      "observado": "6 hashes, bytes e quantidades conferidos com o relatorio original do preflight 19.2; 6 selos RC4 validos",
+      "falta": "snapshots RC4 ausentes, escopo/contrato e demais gates mecanicos; manifesto historico bruto nao materializado",
       "concluida": false
     },
     {
