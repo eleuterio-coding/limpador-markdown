@@ -15,7 +15,7 @@ def jbytes(x):
 
 class TestRC4Conservador(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(prefix='rc4-fixture-',dir='/mnt/data')
+        self.tmp=tempfile.TemporaryDirectory(prefix='rc4-fixture-')
         self.addCleanup(self.tmp.cleanup)
         self.paths={code:Path(self.tmp.name)/(code+'.zip') for code in CODES}
         self.report=self.create_batch()
@@ -48,7 +48,8 @@ class TestRC4Conservador(unittest.TestCase):
           'resultados':rows,'admitidos':0,'homologado':False,'bloquear_importacao':True}}
 
     def verify(self,report=None,paths=None):
-        return auditar_rc4_lote_privado(paths or self.paths,report or self.report)
+        return auditar_rc4_lote_privado(paths or self.paths,report or self.report,
+                                          diretorio_privado=self.tmp.name)
 
     def test_all_six_are_still_blocked(self):
         r=self.verify()
