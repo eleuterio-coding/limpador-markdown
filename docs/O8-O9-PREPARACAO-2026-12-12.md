@@ -21,7 +21,7 @@
 ## Reconciliação documental independente
 
 - Seis ZIPs privados atuais; 1.211 arquivos internos com CRC confirmado.
-- SHA-256 dos seis ZIPs coincide com o checkpoint privado de 10/12/2026. **Não** foi possível comprovar igualdade ao manifesto original do preflight 19.2.
+- SHA-256, tamanhos e contagens dos seis ZIPs **coincidem com o relatório histórico `preflight19-2-resultado.json` recuperado do acervo do projeto** (6/6, zero divergências). O manifesto bruto original não foi materializado e a identidade comprovada não equivale a homologação.
 - 4.403 entidades únicas recontadas; todas as 159 âncoras privadas pós-reimpressão reencontradas e conferidas com seus registros e categorias.
 - Seis selos internos RC4 íntegros, **seis snapshots RC4 ausentes**; isto não certifica o protocolo nem libera a importação.
 - Permanecem 47 auxiliares e 44 refinamentos anteriores; seis propostas M16 de reimpressão preservadas e cinco sugestões adicionais ainda sem promoção.
@@ -34,7 +34,7 @@ O verificador `macroetapa-gate.mjs` e seus testes validam invariantes observáve
 
 ## Critérios sequenciais realmente necessários para O8/O9
 
-1. Resolver escopo/edições, confronto com preflight 19.2 e os conflitos RC4 sem modificar selos históricos.
+1. Resolver escopo/edições e conflitos RC4 sem modificar selos históricos; os seis hashes históricos já conferem com o relatório preflight 19.2.
 2. Fechar decisões taxonômicas que pertençam ao recorte a lançar; deixar os demais registros explicitamente segregados.
 3. Homologar contrato, dados admitidos e fluxo de leitura/escrita autorizada, com privacidade e revisões.
 4. Testar regras, conta Mestre/Jogador, privilégios reais, navegação, regressão, acessibilidade, backup e rollback.
