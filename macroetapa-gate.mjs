@@ -41,7 +41,7 @@ export function avaliarMacroetapa({politica, plano, taxonomia, auditoria, pronti
     (total,value) => total + (Number.isInteger(value) ? value : NaN), 0);
   const contagensConferem = base?.entidades_origem === 4403
     && base?.candidatos_consultivos_19_6 === 4191
-    && base?.auxiliares === 47 && base?.refinamentos_preexistentes_19_6 === 44
+    && base?.definicoes_auxiliares_preservadas === 47 && base?.refinamentos_preexistentes_19_6 === 44
     && base?.residuais_19_6 === 165 && base?.propostas_M16_de_reimpressao_anteriores === 6
     && base?.residuais_apos_reimpressao === 159
     && 4191 + 47 + 165 === 4403
@@ -54,7 +54,7 @@ export function avaliarMacroetapa({politica, plano, taxonomia, auditoria, pronti
   exigir(contagensConferem,'particao_4403_4191_47_165_e_159');
   const c = auditoria?.controles;
   exigir(c?.rc4_bloqueado === true && c?.importacao === false
-    && c?.persistencia === false && c?.producao === false
+    && c?.persistencia === false && c?.alteracao_producao === false
     && c?.execucao_mecanica === false && c?.homologacao === false
     && c?.publicacao === false && c?.o9_autorizacao_expressa_necessaria === true,
     'controles_rc4_e_privacidade');
