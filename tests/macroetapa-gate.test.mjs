@@ -34,7 +34,7 @@ test('Protecoes de fontes nao podem ser liberadas silenciosamente',()=>{
  }
 });
 test('Auditoria preserva 47 auxiliares, 44 refinamentos e 6 propostas anteriores',()=>{
- for(const [key,val] of [['auxiliares',0],['refinamentos_preexistentes_19_6',0],['propostas_M16_de_reimpressao_anteriores',0]]){
+ for(const [key,val] of [['definicoes_auxiliares_preservadas',0],['refinamentos_preexistentes_19_6',0],['propostas_M16_de_reimpressao_anteriores',0]]){
   const x=copy();x.auditoria.base[key]=val;
   assert.ok(avaliarMacroetapa(x).bloqueios.includes('particao_4403_4191_47_165_e_159'),key);
  }
