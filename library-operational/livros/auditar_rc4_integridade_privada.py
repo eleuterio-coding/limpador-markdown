@@ -40,7 +40,7 @@ def _sha256_arquivo(path):
     return h.hexdigest()
 
 
-def auditar_rc4_lote_privado(arquivos, relatorio):
+def auditar_rc4_lote_privado(arquivos, relatorio, *, diretorio_privado="/mnt/data"):
     """Exige os seis ZIPs autenticados e o preflight original; recusa qualquer divergência.
 
     Retorno é exclusivamente agregado, sem hashes, caminhos, textos ou IDs editoriais.
@@ -64,7 +64,9 @@ def auditar_rc4_lote_privado(arquivos, relatorio):
         raise ValueError("preflight_incompleto_ou_duplicado")
     by_code = {r["codigo"]: r for r in rows}
     paths = [Path(arquivos[c]).resolve(strict=True) for c in CODES]
-    root = Path("/mnt/data").resolve()
+    root = Path(diretorio_privado).resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("diretorio_privado_invalido")
     if (len(set(paths)) != len(CODES) or any(
             not p.is_file() or p.suffix.lower() != ".zip" or
             not p.is_relative_to(root) for p in paths)):
