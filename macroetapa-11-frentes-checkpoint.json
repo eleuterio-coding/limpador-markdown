@@ -61,8 +61,8 @@
     {
       "id": "C",
       "foco": "contrato",
-      "observado": "7 arquivos de contrato e politica com blob identico nos dois repositorios",
-      "falta": "homologacao do contrato bilateral com dados de origem",
+      "observado": "Contrato bilateral testado com revisoes imutaveis fixadas nos dois workflows e CI verde no recorte sintetico",
+      "falta": "Homologacao formal de conteudo real e exportador nativo, schema de localizadores por fonte, dependencia e operacoes",
       "concluida": false
     },
     {
@@ -96,8 +96,8 @@
     {
       "id": "H",
       "foco": "dados_reais",
-      "observado": "Seis ZIPs reais com sha histórico e selo RC4 íntegros, sem promover regras",
-      "falta": "Homologação documental e mecânica integral do recorte, dependências e snapshots",
+      "observado": "4403 registros reais inspecionados: 4313 marcadores de pagina, 90 ausentes, nenhum PDF embutido, zero identidades divergentes",
+      "falta": "Fidelidade documental frente a fonte primaria e teste mecanico por recorte antes da admissao",
       "concluida": false
     },
     {
@@ -135,15 +135,16 @@
   },
   "monitoramento_CI": "GitHub Actions associado aos commits finais; nao confundir sucesso sintético com homologacao real",
   "O8": {
-    "decisao": "pendente",
-    "motivo": "gates_P0_P1_abertos",
+    "decisao": "nao_aprovada",
+    "motivo": "gates_P0_P1_abertos_contrato_somente_sintetico_RC4_e_permissoes_reais_pendentes",
     "aprovacao": false
   },
   "O9": {
-    "decisao": "bloqueada",
+    "decisao": "bloqueada_por_gates_tecnicos_mesmo_com_autorizacao_geral_recebida",
     "requisitos_aprovados": 0,
     "requisitos_total": 9,
-    "autorizacao_usuario_expressa": false
+    "autorizacao_usuario_expressa": false,
+    "autorizacao_geral_antecipada": true
   },
   "producao": {
     "importacao": false,
@@ -169,5 +170,54 @@
       "library-operational/livros/test_rc4_integridade_privada.py"
     ],
     "nota": "Hashes e selos íntegros NÃO tornam válido snapshot ausente nem admitem regras/importação."
+  },
+  "atualizacao_autorizacao_geral_2026_12_12": {
+    "tipo": "autorizacao_geral_de_continuidade_e_de_trabalho_para_publicacao",
+    "recebida": true,
+    "somente_depois_de_gates_comprovados": true,
+    "autorizacao_nao_substitui_homologacao": true,
+    "descricao": "Autorização geral de execução reconhecida. O8 não aprovado; O9 tecnicamente bloqueada. A publicação não ocorre com gates falhos."
+  },
+  "auditoria_localizadores_privados_2026_12_12": {
+    "registros_verificados": 4403,
+    "registros_pagina_declarada": 4313,
+    "registros_sem_pagina": 90,
+    "por_livro_sem_pagina": {
+      "XPHB": 0,
+      "XDMG": 0,
+      "XMM": 0,
+      "XGE": 45,
+      "TCE": 45,
+      "MTF": 0
+    },
+    "PDFs_embutidos": 0,
+    "checagens_independentes": {
+      "ids_duplicados": 0,
+      "fontes_incorretas": 0,
+      "ancoras_divergentes": 0,
+      "paginas_malformadas": 0
+    },
+    "ressalva": "Pagina declarada nao e pagina PDF verificada; nenhuma entidade considerada documentalmente homologada",
+    "suite": "library-operational/livros/test_localizadores_privados.py"
+  },
+  "matriz_rc4_causas_2026_12_12": {
+    "snapshots_ausentes": 6,
+    "releaseIntegrity_divergente": 6,
+    "revisao_1_9_bloqueada": 6,
+    "contratos_locais_exatos_ausentes": 5,
+    "escopos_incompativeis": 5,
+    "edicoes_nao_confirmadas": 3,
+    "correcoes_historicas_em_bytes": 0,
+    "admissao_produção": false
+  },
+  "paridade_contrato_em_CI_2026_12_12": {
+    "verificada_com_commits_fixados_em_ambos_repositorios": true,
+    "valida_para_fixture_sintetica": true,
+    "fonte_real_homologada": false,
+    "workflow": "contrato-livros.yml",
+    "urls": [
+      "https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49042605547",
+      "https://github.com/eleuterio-coding/rpg-extractor/actions/runs/49042609672"
+    ]
   }
 }
