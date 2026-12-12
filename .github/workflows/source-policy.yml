@@ -14,4 +14,4 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/source-policy-check.mjs
-      - run: node --test tests/publicacao-gate.test.mjs tests/macroetapa-gate.test.mjs
+      - run: node --test tests/publicacao-gate.test.mjs tests/macroetapa-gate.test.mjs tests/public-asset-guard.test.mjs
