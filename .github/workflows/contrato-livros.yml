@@ -17,6 +17,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/teias-de-anansi
+          ref: c6db78d9010efb9a0be0621337a5bcf12a9971a0
+          path: hub-pinned
+          persist-credentials: false
+      - name: Comparar contrato bilateral com o Hub
+        run: |
+          diff -r contrato-livros hub-pinned/contrato-livros
+          # Contrato sintético; nunca importar livros reais.
       - run: python contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture"
       - run: |
           python -m pip install jsonschema==4.25.1
