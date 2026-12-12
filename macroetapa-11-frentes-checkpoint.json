@@ -1,0 +1,153 @@
+{
+  "formato": "hub-macroetapa-unica-11-frentes-checkpoint/1.0",
+  "data": "2026-12-12",
+  "estado": "preparacao_O8_O9_sem_homologacao",
+  "baseline_verificada": {
+    "hub": "ea447df30400711616d49a5312fb151965590697",
+    "extractor": "b3309a9fcd83e5913d60e3868e951766b86dcc3b"
+  },
+  "pesquisa_exclusiva": "memoria_do_projeto_repositorios_conectados_e_seis_ZIPs_privados",
+  "fonte_e_integridade": {
+    "pacotes_zip": 6,
+    "arquivos_internos": 1211,
+    "entidades_historicas": 4403,
+    "hashes_iguais_ao_checkpoint_privado_anterior": 6,
+    "selos_rc4_internos_conferidos": 6,
+    "rc4_snapshot_ausente": 6,
+    "igualdade_preflight_historico_19_2": "nao_comprovada_ausencia_manifesto_original"
+  },
+  "consulta_e_taxonomia": {
+    "candidatos_19_6": 4191,
+    "auxiliares_preservados": 47,
+    "refinamentos_19_6_preservados": 44,
+    "residuais_19_6": 165,
+    "reimpressoes_M16_anteriores": 6,
+    "residuais_auditados_apos_reimpressoes": 159,
+    "sem_novo_modulo_homologado": 159,
+    "propostas_estruturais_adicionais_nao_promovidas": 5,
+    "taxonomia_modulos": 25
+  },
+  "concordancia_entre_repositorios": {
+    "comparacao_git_blob_igual": [
+      "SOURCE-POLICY.json",
+      "PLANO-PUBLICACAO.json",
+      "contrato-livros/contrato.schema.json",
+      "contrato-livros/taxonomia.json",
+      "contrato-livros/validar.mjs",
+      "etapa19-7-19-9-auditoria-159-checkpoint.json",
+      "docs/ETAPA19-7-19-9-MATRIZ-TAXONOMICA.md"
+    ],
+    "contrato_efetivamente_homologado": false
+  },
+  "frentes": [
+    {
+      "id": "A",
+      "foco": "taxonomia",
+      "observado": "159 ancoras reconciliadas",
+      "falta": "criterios bilaterais e decisao do destino modular",
+      "concluida": false
+    },
+    {
+      "id": "B",
+      "foco": "preflight_RC4",
+      "observado": "6 hashes iguais ao checkpoint privado anterior e 6 selos RC4 validos",
+      "falta": "manifesto SHA 19.2 original, snapshot RC4 compativel e decisao de gates",
+      "concluida": false
+    },
+    {
+      "id": "C",
+      "foco": "contrato",
+      "observado": "7 arquivos de contrato e politica com blob identico nos dois repositorios",
+      "falta": "homologacao do contrato bilateral com dados de origem",
+      "concluida": false
+    },
+    {
+      "id": "D",
+      "foco": "autorizacao",
+      "observado": "testes de politica isolados existentes",
+      "falta": "confirmar regras/IAM e vinculos reais",
+      "concluida": false
+    },
+    {
+      "id": "E",
+      "foco": "integracao",
+      "observado": "infraestrutura consultiva isolada testada anteriormente",
+      "falta": "admissao de dados e escritor autorizado",
+      "concluida": false
+    },
+    {
+      "id": "F",
+      "foco": "testes",
+      "observado": "13 casos locais novos e regressao negativa integrada ao workflow",
+      "falta": "regressao com dados homologados, navegador real, Firestore real",
+      "concluida": false
+    },
+    {
+      "id": "G",
+      "foco": "rollback",
+      "observado": "regressoes de reversao em ambiente descartavel registradas",
+      "falta": "ensaio de backup/restauracao no ambiente de homologacao",
+      "concluida": false
+    },
+    {
+      "id": "H",
+      "foco": "dados_reais",
+      "observado": "6 ZIPs e 4403 ancoras integralmente recontados",
+      "falta": "homologacao documental/mecanica do recorte e revisoes",
+      "concluida": false
+    },
+    {
+      "id": "I",
+      "foco": "funcionalidades",
+      "observado": "25 modulos e vinculos sinteticos preexistentes",
+      "falta": "teste normativo real em fichas, campanhas e combate",
+      "concluida": false
+    },
+    {
+      "id": "J",
+      "foco": "privacidade",
+      "observado": "arvores Git consultadas sem ZIP/PDF/JSONL e novo guard de nomes",
+      "falta": "auditoria de conteudo e permissoes reais, revogacao e negação",
+      "concluida": false
+    },
+    {
+      "id": "K",
+      "foco": "aceitacao",
+      "observado": "etapa O8/O9 formalizada; 9 gates O9 pendentes",
+      "falta": "decisao O8 favoravel, autorizacao explicita do usuario e decisao O9 separada",
+      "concluida": false
+    }
+  ],
+  "codigos_novos": [
+    "macroetapa-gate.mjs",
+    "tests/macroetapa-gate.test.mjs",
+    "public-asset-guard.mjs",
+    "tests/public-asset-guard.test.mjs"
+  ],
+  "testes_locais_novos": {
+    "prontidao_fail_closed": 9,
+    "guard_nomes_arquivos": 4,
+    "aprovados": 13
+  },
+  "monitoramento_CI": "GitHub Actions associado aos commits finais; nao confundir sucesso sintético com homologacao real",
+  "O8": {
+    "decisao": "pendente",
+    "motivo": "gates_P0_P1_abertos",
+    "aprovacao": false
+  },
+  "O9": {
+    "decisao": "bloqueada",
+    "requisitos_aprovados": 0,
+    "requisitos_total": 9,
+    "autorizacao_usuario_expressa": false
+  },
+  "producao": {
+    "importacao": false,
+    "persistencia": false,
+    "deploy": false,
+    "alteracao_producao": false,
+    "publicacao": false
+  },
+  "sem_payload_privado_git": true,
+  "sem_codigo_codex": true
+}
