@@ -54,8 +54,8 @@
     {
       "id": "B",
       "foco": "preflight_RC4",
-      "observado": "6 hashes, bytes e quantidades conferidos com o relatorio original do preflight 19.2; 6 selos RC4 validos",
-      "falta": "snapshots RC4 ausentes, escopo/contrato e demais gates mecanicos; manifesto historico bruto nao materializado",
+      "observado": "Hashes 6/6 comparados ao preflight 19.2; 6 selos e 1.211 entradas auditadas; testador RC4 estrito no CI",
+      "falta": "6 snapshots ausentes, releaseIntegrity divergente, incompatibilidade escopo/contrato e validação mecânica normativa; RC4 bloqueado",
       "concluida": false
     },
     {
@@ -82,8 +82,8 @@
     {
       "id": "F",
       "foco": "testes",
-      "observado": "13 casos locais novos e regressao negativa integrada ao workflow",
-      "falta": "regressao com dados homologados, navegador real, Firestore real",
+      "observado": "Regressões de consulta privada: 96 testes Python sintéticos por repositório aprovados, incluindo 8 testes RC4 negativos; O8/O9 continuam com trava",
+      "falta": "Testes normativos com fontes homologadas, permissão real, navegador e dados de produção isolados",
       "concluida": false
     },
     {
@@ -96,8 +96,8 @@
     {
       "id": "H",
       "foco": "dados_reais",
-      "observado": "6 ZIPs e 4403 ancoras integralmente recontados",
-      "falta": "homologacao documental/mecanica do recorte e revisoes",
+      "observado": "Seis ZIPs reais com sha histórico e selo RC4 íntegros, sem promover regras",
+      "falta": "Homologação documental e mecânica integral do recorte, dependências e snapshots",
       "concluida": false
     },
     {
@@ -153,5 +153,21 @@
     "publicacao": false
   },
   "sem_payload_privado_git": true,
-  "sem_codigo_codex": true
+  "sem_codigo_codex": true,
+  "evidencia_adicional_rc4_2026_12_12": {
+    "tipo": "integridade_documental_verificada_sem_liberacao",
+    "pacotes_rc4_verificados": 6,
+    "hashes_zip_compativeis_preflight_19_2": 6,
+    "arquivos_zip_internos": 1211,
+    "selos_internos_validos": 6,
+    "snapshots_ausentes": 6,
+    "diagnosticos_rc4_bloqueados": 6,
+    "regressao_local_real": "verificada_em_seis_ZIPs_privados_sem_persistencia",
+    "testes_automatizados_sinteticos": "96 casos aprovados no workflow de consulta privada da respectiva branch",
+    "mecanismos": [
+      "library-operational/livros/auditar_rc4_integridade_privada.py",
+      "library-operational/livros/test_rc4_integridade_privada.py"
+    ],
+    "nota": "Hashes e selos íntegros NÃO tornam válido snapshot ausente nem admitem regras/importação."
+  }
 }
