@@ -17,7 +17,8 @@
     },
     "zip_sha256": {
       "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
+      "pattern": "^[a-f0-9]{64}$",
+      "maxLength": 64
     },
     "edition_declared": {
       "enum": [
@@ -33,23 +34,27 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
           },
           "revision": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
           },
           "original_sha256": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
           },
           "localized_sha256": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
           },
           "historical_path": {
             "type": "string",
-            "pattern": "^data/(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).*"
+            "pattern": "^data/(?!(?:[\\s\\S]*/)?\\.\\.(?:/|$))(?![\\s\\S]*\\\\)"
           },
           "historical_pointer": {
             "type": "string",
