@@ -54,50 +54,50 @@
     {
       "id": "B",
       "foco": "preflight_RC4",
-      "observado": "Hashes 6/6 comparados ao preflight 19.2; 6 selos e 1.211 entradas auditadas; testador RC4 estrito no CI",
-      "falta": "6 snapshots ausentes, releaseIntegrity divergente, incompatibilidade escopo/contrato e validação mecânica normativa; RC4 bloqueado",
+      "observado": "Hashes RC4, diagnóstico e integridade 6/6 confirmados; ponte recusa snapshots inexistentes",
+      "falta": "Seis snapshots de dados ausentes e conflitos legados sem revalidação normativa",
       "concluida": false
     },
     {
       "id": "C",
       "foco": "contrato",
-      "observado": "Contrato bilateral testado com revisoes imutaveis fixadas nos dois workflows e CI verde no recorte sintetico",
-      "falta": "Homologacao formal de conteudo real e exportador nativo, schema de localizadores por fonte, dependencia e operacoes",
+      "observado": "Compatibilidade candidata RC4 ↔ contrato nativo auditada, com 34 testes Node e contrato bilateral idêntico",
+      "falta": "Homologação do formato nativo para fontes ZIP e escopo/edição sem inferências",
       "concluida": false
     },
     {
       "id": "D",
       "foco": "autorizacao",
-      "observado": "testes de politica isolados existentes",
-      "falta": "confirmar regras/IAM e vinculos reais",
+      "observado": "Autorização Mestre/Jogador verificada em Auth/Firestore/HTTP isolados",
+      "falta": "IAM e permissões reais do ambiente definitivo não homologadas",
       "concluida": false
     },
     {
       "id": "E",
       "foco": "integracao",
-      "observado": "infraestrutura consultiva isolada testada anteriormente",
-      "falta": "admissao de dados e escritor autorizado",
+      "observado": "Ponte read-only para seis fontes ZIP com JSON Pointer; emuladores operacionais integrados ao Extractor atualizado",
+      "falta": "Leitura/escrita de registros reais autorizada e persistência normativa ainda bloqueadas",
       "concluida": false
     },
     {
       "id": "F",
       "foco": "testes",
-      "observado": "Regressões de consulta privada: 96 testes Python sintéticos por repositório aprovados, incluindo 8 testes RC4 negativos; O8/O9 continuam com trava",
-      "falta": "Testes normativos com fontes homologadas, permissão real, navegador e dados de produção isolados",
+      "observado": "106 testes Python e 34 testes Node por repositório; Chromium, HTTP e Firestore em laboratório aprovados",
+      "falta": "Testes normativos das regras do recorte, permissões de produção e revisão final",
       "concluida": false
     },
     {
       "id": "G",
       "foco": "rollback",
-      "observado": "regressoes de reversao em ambiente descartavel registradas",
-      "falta": "ensaio de backup/restauracao no ambiente de homologacao",
+      "observado": "Restauração e rollback CAS verificados em instância Firebase descartável",
+      "falta": "Procedimento e ensaio de recuperação em homologação efetiva não realizados",
       "concluida": false
     },
     {
       "id": "H",
       "foco": "dados_reais",
-      "observado": "4403 registros reais inspecionados: 4313 marcadores de pagina, 90 ausentes, nenhum PDF embutido, zero identidades divergentes",
-      "falta": "Fidelidade documental frente a fonte primaria e teste mecanico por recorte antes da admissao",
+      "observado": "4403 entidades rastreadas por origem; ponte ZIP sem exigir páginas oficiais",
+      "falta": "Fidelidade das regras, edição de três pacotes e homologação documental/mecânica do recorte",
       "concluida": false
     },
     {
@@ -110,8 +110,8 @@
     {
       "id": "J",
       "foco": "privacidade",
-      "observado": "arvores Git consultadas sem ZIP/PDF/JSONL e novo guard de nomes",
-      "falta": "auditoria de conteudo e permissoes reais, revogacao e negação",
+      "observado": "Permissões Mestre/Jogador, revogação e acesso negado em Firestore/Auth de laboratório testados",
+      "falta": "Regras de produção, identidade real e rotas privadas definitivas não inspecionadas",
       "concluida": false
     },
     {
@@ -136,11 +136,11 @@
   "monitoramento_CI": "GitHub Actions associado aos commits finais; nao confundir sucesso sintético com homologacao real",
   "O8": {
     "decisao": "nao_aprovada",
-    "motivo": "gates_P0_P1_abertos_contrato_somente_sintetico_RC4_e_permissoes_reais_pendentes",
+    "motivo": "P0_P1_abertos_ponte_zip_somente_consulta_rc4_sem_snapshots_sem_permissoes_producao_ou_homologacao_normativa",
     "aprovacao": false
   },
   "O9": {
-    "decisao": "bloqueada_por_gates_tecnicos_mesmo_com_autorizacao_geral_recebida",
+    "decisao": "bloqueada_por_gates_tecnicos",
     "requisitos_aprovados": 0,
     "requisitos_total": 9,
     "autorizacao_usuario_expressa": false,
@@ -219,5 +219,58 @@
       "https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49042605547",
       "https://github.com/eleuterio-coding/rpg-extractor/actions/runs/49042609672"
     ]
+  },
+  "continuacao_autorizada_2026_12_12": {
+    "verificacao_repositorios": "contrato, schema, politica e codigo da ponte com blobs identicos",
+    "validacao_integridade_rc4": {
+      "fontes_privadas": 6,
+      "snapshots_ausentes": 6,
+      "contratos_locais_legados_exatos": 1,
+      "escopos_contrato_rc4_incompativeis": 5,
+      "edicoes_nao_confirmadas": 3,
+      "simulacao_legada_xphb_nao_equivale_a_homologacao_nativa": true,
+      "snapshots_inventados": 0,
+      "evidencias_detalhadas": "arquivo local privado fora do GitHub"
+    },
+    "consulta_fontes_json_personalizadas": {
+      "capacidade": "ponte read-only de fonte ZIP com caminho relativo e JSON Pointer",
+      "usa_paginas_pdf_fabricadas": false,
+      "dado_importavel": false,
+      "homologacao_documental": false,
+      "scripts": [
+        "library-operational/livros/preparar_ponte_zip_consultiva_privada.py",
+        "contrato-livros/compatibilidade-rc4.mjs"
+      ]
+    },
+    "validacao_bilateral": {
+      "ci_contrato_testes_node_por_repositorio": 34,
+      "ci_consulta_python_por_repositorio": 106,
+      "contrato_hub": "https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49043342047",
+      "contrato_extractor": "https://github.com/eleuterio-coding/rpg-extractor/actions/runs/49043346361",
+      "consulta_hub": "https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49043633270",
+      "consulta_extractor": "https://github.com/eleuterio-coding/rpg-extractor/actions/runs/49043637567"
+    },
+    "laboratorio_operacional": {
+      "extractor_revision_fixa": "23d2e567aec3aa828a6bb0a34f6c64a6e4b70141",
+      "ci_hub": "https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49043196173",
+      "firestore_emulator_auth_http_chromium": "aprovado",
+      "permissoes_mestre_jogador": "testadas_no_emulador",
+      "restauro_backup_rollback": "testado_em_instancia_descartavel",
+      "politica_producao_efetiva": "nao_homologada_nesta_execucao"
+    },
+    "limites": [
+      "O formato ZIP nativo tem ponte consultiva, nao schema normativo final.",
+      "A validacao em emulador nao equivale a permissoes de producao.",
+      "Sem snapshots historicos validos nao se homologa RC4.",
+      "A integridade do livro nao prova semantica de cada regra."
+    ],
+    "O8": "nao_aprovada_por_gates_P0_P1",
+    "O9": "nao_publicada",
+    "producao": {
+      "importacao": false,
+      "merge_main": false,
+      "deploy": false,
+      "publicacao": false
+    }
   }
 }
