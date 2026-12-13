@@ -1,0 +1,17 @@
+name: Candidate synthetic contract
+on:
+  push:
+    branches: ['dev/**']
+    paths: ['contrato-candidato/**', '.github/workflows/candidate-synthetic.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test contrato-candidato/synthetic.test.mjs
+      - run: node contrato-candidato/preflight.mjs --self-test
