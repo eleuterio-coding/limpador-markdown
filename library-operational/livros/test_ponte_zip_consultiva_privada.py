@@ -14,6 +14,8 @@ class TestPonteFonteZip(unittest.TestCase):
         self.paths=self.rc4.paths
         self.report=self.rc4.report
         for code,path in self.paths.items():
+            self.rc4.makezip(code,scope={'publication':code,'adapter':'dnd5e-5etools','system':'dnd5e',
+               'edition':'5e-2024-revisada' if code in ('XPHB','XDMG','XMM') else 'nao_confirmada'})
             rows=[
               {'category':'item','partition':'entidade_candidata',
                'path':'data/items.json','pointer':f'/item/{idx}',
