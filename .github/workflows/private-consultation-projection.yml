@@ -30,6 +30,8 @@ on:
       - "library-operational/livros/test_rc4_integridade_privada.py"
       - "library-operational/livros/auditar_localizadores_privados.py"
       - "library-operational/livros/test_localizadores_privados.py"
+      - "library-operational/livros/preparar_ponte_zip_consultiva_privada.py"
+      - "library-operational/livros/test_ponte_zip_consultiva_privada.py"
       - "library-operational/consulta-modulos-isolada.mjs"
       - "library-operational/indice-consultivo-isolado.mjs"
       - "tests/consulta-modulos-isolada.test.mjs"
@@ -48,5 +50,6 @@ jobs:
           python3 -m py_compile library-operational/livros/previa_consultiva_privada.py library-operational/livros/test_previa_consultiva_privada.py library-operational/livros/consultar_previa_privada.py library-operational/livros/test_consulta_privada.py library-operational/livros/refinar_categorias_privadas.py library-operational/livros/test_refinamento_privada.py library-operational/livros/segmentar_residuais_privados.py library-operational/livros/compor_previas_privadas.py library-operational/livros/test_segmentacao_privada.py library-operational/livros/auditar_vinculos_privados.py library-operational/livros/test_vinculos_privados.py
           python3 -m py_compile library-operational/livros/resolver_residuais_inequivocos_privados.py library-operational/livros/test_residuais_inequivocos_privados.py library-operational/livros/auditar_tesouros_valorados_privados.py library-operational/livros/test_tesouros_valorados_privados.py library-operational/livros/auditar_municoes_explosivos_privados.py library-operational/livros/test_municoes_explosivos_privados.py library-operational/livros/auditar_40_residuais_privados.py library-operational/livros/test_auditar_40_residuais_privados.py
           python3 -m py_compile library-operational/livros/auditar_rc4_integridade_privada.py library-operational/livros/test_rc4_integridade_privada.py library-operational/livros/auditar_localizadores_privados.py library-operational/livros/test_localizadores_privados.py
+          python3 -m py_compile library-operational/livros/preparar_ponte_zip_consultiva_privada.py library-operational/livros/test_ponte_zip_consultiva_privada.py
           python3 -m unittest discover -s library-operational/livros -p 'test_*privad*.py' -v
           node --test tests/consulta-modulos-isolada.test.mjs tests/indice-consultivo-isolado.test.mjs
