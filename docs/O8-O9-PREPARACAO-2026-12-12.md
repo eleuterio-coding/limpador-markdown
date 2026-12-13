@@ -56,3 +56,16 @@ O responsável autorizou prosseguir com os trabalhos, inclusive a preparação d
 - Não há backend/IAM de produção ou ambiente autenticado real homologados por esta execução. Nenhuma alteração em Firebase ou no site público.
 
 **Pendências bloqueantes:** validar o contrato nativo real e os snapshots sem falsificação; fechar escopo/edições dos ZIPs; demonstrar regras, isolamento Mestre/Jogador, revogação, persistência, testes normativos e rollback no recorte a lançar; obter decisão O8 favorável. A publicação O9 somente ocorre quando todos esses requisitos estiverem comprovados.
+
+## Continuidade — ponte RC4 e laboratório (12/12/2026)
+
+**Autorização geral recebida; O8 reprovada por requisitos pendentes; O9 não executável.** Nenhuma publicação, importação, merge ou alteração do ambiente definitivo foi feita.
+
+- **Interoperabilidade atualizada**: workflows de laboratório usam o commit imutável `23d2e567aec3aa828a6bb0a34f6c64a6e4b70141` do Extractor. No Hub, os jobs `firebase-operacao`, `firestore-emulator`, `browser-isolated` e `regression` terminaram aprovados nessa revisão. Os casos cobrem Mestre/Jogador, acesso indevido, persistência em emulador, histórico, CAS, backup e reversão em instância descartável. Evidência: https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/49043196173. **Isso não audita IAM nem Firestore de produção**.
+- **RC4 sem falsificação**: seis ZIPs verificados, seis snapshots de entrada ausentes, três edições sem confirmação. Um contrato local 1.9 de XPHB coincide exatamente com seu escopo legado, mas autoriza apenas simulação e não resolve a revisão bloqueada. Cinco outros diagnósticos apontam escopo/contrato incompatível e ausência de contrato local exato. Nenhum snapshot foi criado a partir de schemas ou metadados.
+- **Ponte de origem ZIP**: `library-operational/livros/preparar_ponte_zip_consultiva_privada.py` utiliza SHA do preflight, selo RC4 e identidades por caminho relativo/JSON Pointer. Não força páginas de PDF; não gera conteúdo importável. `contrato-livros/compatibilidade-rc4.mjs` compara os bloqueios legados com o contrato candidato. Essa ponte não constitui mudança/homologação do schema normativo bilateral.
+- **Testes**: 34 casos Node de contrato por repositório e 106 testes Python de consulta privada por repositório, todos aprovados após a implantação das regressões. A correspondência de blobs do código, testes, política e schema foi verificada.
+- **Fonte real**: a auditoria privada dos ZIPs continua fora do GitHub, sem conteúdo editorial. Os metadados de 4.403 entidades foram verificados; 90 não trazem página declarada, e os ZIPs não contêm PDFs. A ausência de PDF oficial não impede uma futura decisão sobre localizadores de JSON personalizado, mas exige contrato específico antes da homologação.
+- **Pendências técnicas inalteradas**: snapshots RC4 legítimos, contrato nativo para o recorte de fontes personalizadas, revisão documental/mecânica e permissões reais, escrita autorizada, backup/restauração na homologação definitiva e decisão O8 aprovada.
+
+O responsável não precisa reapresentar a autorização geral nesta continuidade. Ela não substitui a aceitação técnica nem autoriza publicar conteúdo privado.
