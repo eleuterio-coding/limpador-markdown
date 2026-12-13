@@ -53,7 +53,7 @@ def preparar_fontes_zip(caminhos, preflight, *, diretorio_privado="/mnt/data"):
       "hashes_originais_verificados":check["sha256_preflight_conferidos"],
       "snapshots_ausentes":check["snapshots_ausentes"],
       "schema_pdf_equivalente":False,
-      "schema_zip_jsonl_candidato":True,
+      "ponte_zip_jsonl_candidata":True,
       "homologacao_documental":False,
       "homologacao_mecanica":False,
       "importacao":False,"persistencia":False,"publicacao":False
