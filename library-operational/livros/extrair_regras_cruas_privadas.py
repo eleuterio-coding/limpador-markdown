@@ -19,7 +19,7 @@ EXCLUDED_KEYS = frozenset('source page originalPage pageOriginal pageNumber refe
 MEDIA_TYPES = frozenset('image gallery galleryRow inlineImage flowchart video audio')
 META_SECTIONS = re.compile(r'^(credits?|acknowledg(?:e)?ments?|copyright|index|contents|introduction|preface|foreword|using this book|about this book)$', re.I)
 MECHANICAL = re.compile(r'\b(?:can|must|may|cannot|can.t|should|require[ds]?|if|when|whenever|while|until|after|before|bonus action|reaction|action|attack|damage|hit points?|temporary hit points?|saving throw|skill check|ability check|proficien(?:t|cy)|spell|casting|armor class|speed|movement|initiative|level|dice|die|roll|rest|duration|range|target|creature|d\d+|DC\s*\d+|resistan(?:ce|t)|immune|condition|advantage|disadvantage|concentration|exhaustion|gold pieces|gp|silver|feet|ft\.|meters?|weapon|armor|cover|prerequisite|charges?|cost|slot|feature|use|recover|regain)\b',re.I)
-TAG = re.compile(r'\{@([a-zA-Z][\w-]*)\s*([^{}]*?)\}')
+TAG = re.compile(r'\{@([a-zA-Z0-9][\w-]*)\s*([^{}]*?)\}')
 
 
 def plain(text):
