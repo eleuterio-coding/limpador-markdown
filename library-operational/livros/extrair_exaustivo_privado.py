@@ -212,6 +212,13 @@ def classify_record(r):
     if part=='derivado_ou_demonstracao' and cat=='data' and isinstance(data,dict):
         if has_rule_text(text_from(data)):
             return 'revisar','regra_em_quickref_derivado'
+    # Conteúdos auxiliares podem guardar exceções dentro de _copy e templates.
+    # Não excluir antes de auditar, mesmo que sejam narrativos ou gerados.
+    if part in ('complemento','contexto_nao_classificado','fragmento_copia','derivado_ou_demonstracao') and isinstance(data,dict):
+        if any(key in data for key in ('entries','entry','trait','action','spellcasting',
+                                       'entriesTemplate','rows','_versions','_copy',
+                                       'lairActions','regionalEffects')):
+            return 'revisar','conteudo_auxiliar_com_heranca_ou_corpo'
     if part=='adaptador_foundry':return 'excluido','adaptador_derivado'
     if part=='indice_magias':return 'excluido','indice_sem_texto_de_regra'
     if part=='fragmento_fonte_secundaria':return 'excluido','referencia_externa'
