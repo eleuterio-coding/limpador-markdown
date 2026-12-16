@@ -49,8 +49,8 @@ def herancas(caminho):
 def executar(diretorio_zip, saida_privada):
     origem = Path(diretorio_zip).resolve()
     destino = Path(saida_privada).resolve()
-    if destino == origem or destino.is_relative_to(origem):
-        raise ValueError('Saída não pode ficar na pasta das fontes privadas')
+    if destino == origem:
+        raise ValueError('Saída privada precisa ser uma subpasta própria')
     fontes = {c: localizar(c, origem) for c in CODES}
     regras = destino / 'candidatos'
     pendencias = destino / 'auditoria'
