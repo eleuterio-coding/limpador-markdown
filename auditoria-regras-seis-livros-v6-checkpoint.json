@@ -18,7 +18,8 @@
     "resolucao de heranca pela abreviacao exata com fonte e categoria",
     "testes mecanicos deterministas",
     "verificacao de conservacao do inventario",
-    "fixture tests no CI"
+    "fixture tests no CI",
+    "auditoria independente de conservacao com multiplicidades das quatro destinacoes, incluidas interpolacoes locais"
   ],
   "totals": {
     "candidates_consultative": 12359,
@@ -83,7 +84,8 @@
     "decisoes_semanticas_finais_dos_2612_fragmentos",
     "homologacao_individual_das_regras",
     "16_bases_nao_fornecidas",
-    "efeitos_e_interacoes_completos"
+    "efeitos_e_interacoes_completos",
+    "verificacao_documental_semantica_dos_2612_registros_pendentes"
   ],
   "gates": {
     "crc_sources_validated": true,
@@ -93,5 +95,18 @@
     "hub_import": false,
     "deploy": false,
     "public_book_payload": false
+  },
+  "integrity": {
+    "input_multiset_records_checked": 15567,
+    "missing_source_records": 0,
+    "unexpected_output_records": 0,
+    "all_six_books_reconciled": true,
+    "output_editorial_metadata_restricted_fields": 0
+  },
+  "tests": {
+    "local_unittest_discover": 40,
+    "github_synthetic_tests": 65,
+    "github_workflow_run": 49930198048,
+    "github_workflow_result": "success"
   }
 }
