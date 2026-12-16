@@ -5,11 +5,15 @@ on:
     paths:
       - 'library-operational/livros/extrair_regras_cruas_privadas.py'
       - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
+      - 'library-operational/livros/auditar_cobertura_capitulos.py'
+      - 'library-operational/livros/test_auditar_cobertura_capitulos.py'
       - '.github/workflows/regras-cruas-privadas.yml'
   pull_request:
     paths:
       - 'library-operational/livros/extrair_regras_cruas_privadas.py'
       - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
+      - 'library-operational/livros/auditar_cobertura_capitulos.py'
+      - 'library-operational/livros/test_auditar_cobertura_capitulos.py'
       - '.github/workflows/regras-cruas-privadas.yml'
 permissions:
   contents: read
@@ -23,4 +27,4 @@ jobs:
           python-version: '3.13'
       - name: Testar exportacao privada sem dados editoriais
         working-directory: library-operational/livros
-        run: python -m unittest -v test_extrair_regras_cruas_privadas
+        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos
