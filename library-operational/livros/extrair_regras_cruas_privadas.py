@@ -70,40 +70,39 @@ def nodes_from_book(book):
 
 
 def walk_book(node, trail=()):
+    """Percorre TODOS os textos de conteúdo de capítulos; sem descarte silencioso."""
     if isinstance(node, list):
-        for x in node: yield from walk_book(x, trail)
+        for part in node:
+            yield from walk_book(part, trail)
         return
     if isinstance(node, str):
-        if node.strip(): yield (trail[-1] if trail else 'Regra', {'texto':plain(node)}, trail, False)
+        if node.strip():
+            yield (trail[-1] if trail else 'Regra', {'texto':plain(node)}, trail,
+                   bool(MECHANICAL.search(node)))
         return
-    if not isinstance(node, dict) or node.get('type') in MEDIA_TYPES: return
-    name = node.get('name')
-    heading = plain(name) if isinstance(name, str) else None
-    path = trail + ((heading,) if heading else ())
-    if heading and META_SECTIONS.search(heading) and len(path) == 1: return
-    children = ('entries', 'items', 'rows', 'sections', 'data')
-    local = {k:v for k,v in node.items() if k not in children}
-    if 'entries' in node:
-        direct = [x for x in node['entries'] if isinstance(x, str)] if isinstance(node['entries'],list) else []
-        if direct: local['texto'] = [plain(x) for x in direct]
-    if 'rows' in node: local['rows'] = node['rows']
-    if 'items' in node: local['items'] = node['items']
-    clean = scrub(local)
-    if clean and any(key in clean for key in ('texto','rows','items','roll','formula','colLabels')):
-        raw = json.dumps(clean, ensure_ascii=False)
-        potential = bool(MECHANICAL.search(raw)) or node.get('type') in ('table','inset','options')
-        yield (heading or (trail[-1] if trail else 'Regra'), clean, path, potential)
-    for key in ('entries','sections','data'):
-        children_data = node.get(key, [])
-        if isinstance(children_data, list):
-            for child in children_data:
-                if not isinstance(child,str):yield from walk_book(child,path)
-    # Listas podem carregar regras fora dos campos entries/rows.
-    if 'items' in node and isinstance(node['items'],list):
-        for child in node['items']:
-            if isinstance(child,dict) and any(k in child for k in ('entries','items')):
-                yield from walk_book(child,path)
-
+    if not isinstance(node,dict):return
+    kind=node.get('type')
+    if isinstance(kind,str) and kind in MEDIA_TYPES:return
+    name=node.get('name') or node.get('caption')
+    heading=plain(name) if isinstance(name,str) else None
+    path=trail+((heading,) if heading else ())
+    if kind=='table' or ('rows' in node and 'colLabels' in node):
+        item=scrub({k:v for k,v in node.items() if k not in ('name','source','page','id')})
+        if item:
+            text=json.dumps(item,ensure_ascii=False)
+            yield (heading or (trail[-1] if trail else 'Tabela'),item,path,
+                   bool(MECHANICAL.search(text)))
+        return
+    for field in ('entries','entry','items','rows','sections','data','footnotes',
+                  'headerEntries','footerEntries','text','description'):
+        if field in node:
+            yield from walk_book(node[field],path)
+    if not any(k in node for k in ('entries','entry','items','rows','sections','data','footnotes',
+                                  'headerEntries','footerEntries','text','description')):
+        if kind in ('inset','options','abilityDc','abilityAttackMod','bonus','dice'):
+            item=scrub(node)
+            if item:
+                yield (heading or (trail[-1] if trail else 'Bloco'),item,path,False)
 
 def is_rule_entity(record):
     if record.get('partition') != 'entidade_candidata': return False
@@ -112,50 +111,73 @@ def is_rule_entity(record):
     return category in RULE_CATEGORIES and isinstance(data,dict) and bool(data.get('name'))
 
 
-def extract_one(path, code, output, audit_rows):
-    rules = []
-    seen = set()
-    stats = Counter()
+def extract_one(path, code, output, audit_rows, review_dir=None):
+    rules, review, seen = [], [], set()
+    stats=Counter()
     with zipfile.ZipFile(path) as z:
-        if z.testzip() is not None: raise ValueError(f'{code}: CRC inválido')
-        manifest = json.loads(z.read('manifesto.json'))
-        if manifest.get('code') != code or manifest.get('bloquear_importacao') is not True:
-            raise ValueError(f'{code}: código ou gate incompatível')
-        with z.open('registros.jsonl') as data:
-            for lineno, line in enumerate(data, 1):
-                record = json.loads(line)
-                stats['entradas'] += 1
-                if record.get('partition') == 'livro_composto':
-                    if record.get('category') != 'book-' + code.lower(): continue
-                    stats['livros_compostos'] += 1
-                    for name, content, trail, potential in nodes_from_book(record['data']):
-                        stats['fragmentos_livro'] += 1
-                        if not potential:
-                            stats['fragmentos_pendentes'] += 1
-                            continue
-                        item = {'categoria':'regra_de_capitulo','nome': name,'regra':content}
-                        key = json.dumps(item,sort_keys=True,ensure_ascii=False)
-                        if key not in seen: seen.add(key);rules.append(item);stats['capitulos_incluidos'] += 1
-                elif is_rule_entity(record):
-                    data = record['data']
-                    if data.get('source') not in (None,code):
-                        stats['origem_divergente'] += 1
+        if z.testzip() is not None:raise ValueError(f'{code}: CRC inválido')
+        manifest=json.loads(z.read('manifesto.json'))
+        if manifest.get('code')!=code or manifest.get('bloquear_importacao') is not True:
+            raise ValueError(f'{code}: origem ou gate incompatível')
+        diagnostic=json.loads(z.read('rc4/diagnostico.json'))
+        if diagnostic.get('scope',{}).get('publication')!=code:
+            raise ValueError(f'{code}: escopo divergente')
+        for line in z.open('registros.jsonl'):
+            record=json.loads(line)
+            stats['registros_verificados']+=1
+            part,cat,data=(record.get('partition'),record.get('category'),record.get('data'))
+            if part=='livro_composto':
+                if cat!='book-'+code.lower():raise ValueError('Livro composto divergente')
+                stats['livros_compostos']+=1
+                for name,content,trail,potential in nodes_from_book(data):
+                    item={'categoria':'regra_de_capitulo','nome':name,'regra':content}
+                    stats['fragmentos_livro']+=1
+                    blob=json.dumps(item,ensure_ascii=False,sort_keys=True)
+                    if blob in seen:continue
+                    seen.add(blob)
+                    if potential:rules.append(item)
+                    else:review.append(item)
+                continue
+            if is_rule_entity(record):
+                if data.get('source') not in (None,code):
+                    stats['fontes_divergentes']+=1
+                    review.append({'categoria':cat,'nome':plain(data.get('name','Sem nome')),'regra':scrub(data)})
+                    continue
+                item={'categoria':cat,'nome':plain(data['name']),'regra':scrub(data)}
+                target=rules
+                stats['entidades_mecanicas']+=1
+            elif part=='derivado_ou_demonstracao' and cat in ('table','tableGroup','variantrule') and isinstance(data,dict):
+                item={'categoria':cat,'nome':plain(data.get('name') or data.get('caption') or 'Tabela'),'regra':scrub(data)}
+                target=rules if MECHANICAL.search(json.dumps(item,ensure_ascii=False)) else review
+                stats['tabelas_variantes_examindas']+=1
+            elif part in ('complemento','contexto_nao_classificado','fragmento_copia') and isinstance(data,dict):
+                if cat in RULE_CATEGORIES or str(cat).endswith('Fluff') or cat in ('magicItems','itemEntry'):
+                    if MECHANICAL.search(json.dumps(data,ensure_ascii=False)):
+                        item={'categoria':cat,'nome':plain(data.get('name') or data.get('caption') or 'Sem nome'),'regra':scrub(data)}
+                        target=review
+                        stats['fragmentos_secundarios_mecanicos']+=1
+                    else:
+                        stats['outros_registros']+=1
                         continue
-                    item={'categoria':record['category'],'nome':plain(data['name']),'regra':scrub(data)}
-                    key=json.dumps(item,sort_keys=True,ensure_ascii=False)
-                    if key not in seen: seen.add(key);rules.append(item);stats['entidades_incluidas'] += 1
-                else: stats['outros_registros'] += 1
-    if stats['livros_compostos']!=1:
-        raise ValueError(f'{code}: livro composto ausente ou duplicado')
-    if not rules:raise ValueError(f'{code}: nenhuma regra candidata')
-    # A estrutura de saída NÃO inclui hash, localizador, página ou citação.
-    target=output / f'{code}.json'
-    target.write_text(json.dumps(rules,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    audit_rows[code] = {'regras_candidatas':len(rules),**stats,'integralmente_auditado':False,
-        'importacao_autorizada':False,'execucao_autorizada':False,
-        'arquivo_sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+                else:
+                    stats['outros_registros']+=1
+                    continue
+            else:
+                stats['outros_registros']+=1
+                continue
+            blob=json.dumps(item,ensure_ascii=False,sort_keys=True)
+            if blob not in seen:
+                seen.add(blob);target.append(item)
+    if stats['livros_compostos']!=1 or not rules:
+        raise ValueError(f'{code}: sem livro composto único ou regras candidatas')
+    (output/f'{code}.json').write_text(json.dumps(rules,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    if review_dir:
+        review_dir.mkdir(parents=True,exist_ok=True)
+        (review_dir/f'{code}-revisar.json').write_text(json.dumps(review,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    audit_rows[code]={'regras_candidatas':len(rules),'pendencias':len(review),**stats,
+        'integralmente_auditado':False,'importacao_autorizada':False,
+        'execucao_autorizada':False,'arquivo_sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()}
     return len(rules)
-
 
 def run(sources, output, audit=None, selected=None):
     selected=tuple(selected or CODES)
@@ -171,7 +193,7 @@ def run(sources, output, audit=None, selected=None):
         if output==Path(sources[code]).resolve().parent:raise ValueError('saída não pode ser pasta dos ZIPs')
     output.mkdir(parents=True,exist_ok=True)
     audit_rows={}
-    for code in selected:extract_one(sources[code],code,output,audit_rows)
+    for code in selected:extract_one(sources[code],code,output,audit_rows,audit_dir)
     if audit_dir:
         audit_dir.mkdir(parents=True,exist_ok=True)
         (audit_dir/'auditoria-extracao.json').write_text(json.dumps(audit_rows,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
