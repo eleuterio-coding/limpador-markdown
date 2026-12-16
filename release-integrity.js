@@ -1,6 +1,6 @@
 /* Local release audit. SRI binds external scripts to page-declared digests; not a publisher signature. */
 (function(root){'use strict';const U=root.RPGMulti,H=root.RPGHomolog,CORE='4e3ff48b460ff48e99ed227183c174560ae4d9b62b801c6420632da02187f9a7',enc=new TextEncoder();
-const paths={dnd:['multi-core.js','adapters/dnd5e.js','homologation.js','rc1.js','rc2.js','rc3.js','rc4.js','release-integrity.js','rc2-ui.js','localization.js','localization-ui.js']};
+const paths={dnd:['multi-core.js','adapters/dnd5e.js','homologation.js','rc1.js','rc2.js','rc3.js','rc4.js','release-integrity.js','rc2-ui.js','localization.js','translation-providers.js','localization-ui.js','mechanical-export.js']};
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 function sriHex(s){if(typeof s!=='string'||!/^sha256-[A-Za-z0-9+/]{43}=$/.test(s))throw Error('SRI ausente/inválido');return hex(Uint8Array.from(atob(s.slice(7)),c=>c.charCodeAt(0)));}
 async function verify(profile,doc,load){const scripts=[],contracts=[],schemas=[],errors=[];const getHash=b=>U.shaHex('SHA-256',b),decoder=new TextDecoder('utf-8',{fatal:true});const loaded=Array.from(doc.querySelectorAll('script[src]'));
