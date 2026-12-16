@@ -40,6 +40,8 @@ on:
       - 'library-operational/livros/test_detectar_operacoes_omitidas_privadas.py'
       - 'library-operational/livros/executar_extensao_v6_privada.py'
       - 'library-operational/livros/test_executar_extensao_v6_privada.py'
+      - 'library-operational/livros/auditar_conservacao_v6.py'
+      - 'library-operational/livros/test_auditar_conservacao_v6.py'
       - 'library-operational/livros/verificar_integridade_editorial_privada.py'
       - 'library-operational/livros/auditar_fidelidade_integral.py'
       - 'library-operational/livros/executar_macroetapa_privada.py'
@@ -83,6 +85,8 @@ on:
       - 'library-operational/livros/test_detectar_operacoes_omitidas_privadas.py'
       - 'library-operational/livros/executar_extensao_v6_privada.py'
       - 'library-operational/livros/test_executar_extensao_v6_privada.py'
+      - 'library-operational/livros/auditar_conservacao_v6.py'
+      - 'library-operational/livros/test_auditar_conservacao_v6.py'
       - 'library-operational/livros/verificar_integridade_editorial_privada.py'
       - 'library-operational/livros/auditar_fidelidade_integral.py'
       - 'library-operational/livros/executar_macroetapa_privada.py'
@@ -99,4 +103,4 @@ jobs:
           python-version: '3.13'
       - name: Testar exportacao privada sem dados editoriais
         working-directory: library-operational/livros
-        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta test_exclusoes_auxiliares test_revisao_conjunta_seis_livros test_contratos_mecanicos_locais test_resolver_dependencias_privadas test_auditar_semantica_unitaria_privada test_consolidar_mais_regras_privadas test_verificar_tabelas_formulas_privadas test_materializar_parametros_locais test_reclassificar_contextos_verificaveis test_detectar_operacoes_omitidas_privadas test_executar_extensao_v6_privada
+        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta test_exclusoes_auxiliares test_revisao_conjunta_seis_livros test_contratos_mecanicos_locais test_resolver_dependencias_privadas test_auditar_semantica_unitaria_privada test_consolidar_mais_regras_privadas test_verificar_tabelas_formulas_privadas test_materializar_parametros_locais test_reclassificar_contextos_verificaveis test_detectar_operacoes_omitidas_privadas test_executar_extensao_v6_privada test_auditar_conservacao_v6
