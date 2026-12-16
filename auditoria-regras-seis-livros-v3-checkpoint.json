@@ -1,0 +1,94 @@
+{
+  "format": "hub-extractor-regras-seis-livros/3.0",
+  "date": "2026-12-16",
+  "branch": "dev/srd-5.2.1",
+  "source": "six private user-supplied ZIPs only",
+  "scope": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "methods": [
+    "exhaustive structural source reconciliation",
+    "all-candidate structural fidelity audit",
+    "conservative semantic-risk inventory",
+    "copy/version effect retention",
+    "strict closure of contentless records"
+  ],
+  "results": {
+    "source_records": 10720,
+    "distinct_rule_candidates": 11696,
+    "pending_fragment_inventory": 3871,
+    "contentless_records_strictly_closed": 68,
+    "remaining_semantic_review": 3803,
+    "source_chapter_leaves_reconciled": 22229,
+    "source_chapter_leaves_unmatched": 0,
+    "nonchapter_source_entries_reconstructed": 6133,
+    "unresolved_dependency_or_template_warnings": 695,
+    "semantic_candidates_homologated": 0
+  },
+  "per_book": {
+    "XPHB": {
+      "candidates": 2915,
+      "inventory_pending": 557,
+      "closed_no_body": 14,
+      "remaining": 543
+    },
+    "XDMG": {
+      "candidates": 2961,
+      "inventory_pending": 1228,
+      "closed_no_body": 54,
+      "remaining": 1174
+    },
+    "XMM": {
+      "candidates": 2224,
+      "inventory_pending": 647,
+      "closed_no_body": 0,
+      "remaining": 647
+    },
+    "TCE": {
+      "candidates": 1317,
+      "inventory_pending": 453,
+      "closed_no_body": 0,
+      "remaining": 453
+    },
+    "MTF": {
+      "candidates": 1160,
+      "inventory_pending": 746,
+      "closed_no_body": 0,
+      "remaining": 746
+    },
+    "XGE": {
+      "candidates": 1119,
+      "inventory_pending": 240,
+      "closed_no_body": 0,
+      "remaining": 240
+    }
+  },
+  "gates": {
+    "structural_reconciliation_passed": true,
+    "candidate_payload_fidelity_automated": true,
+    "full_rule_semantic_review_complete": false,
+    "all_exceptions_and_interactions_validated": false,
+    "editorial_completeness_proven": false,
+    "historical_preflight_integrity_proven": false,
+    "native_hub_import_allowed": false,
+    "mechanical_execution_allowed": false,
+    "production_release_allowed": false
+  },
+  "warnings": [
+    "XDMG and TCE sources are labeled partial; book-wide editorial completeness is not proven.",
+    "Structural reconciliation of 22,229 chapter content leaves is not a semantic review.",
+    "3,803 fragments still require semantic interpretation; do not label this a complete set of rules.",
+    "695 warning events include inherited _copy, _versions and interpolation dependencies; some alerts may overlap.",
+    "Private book payloads and audit details remain outside the public GitHub repository."
+  ],
+  "evidence": {
+    "synthetic_tests": "passed",
+    "workflow": "Regras cruas privadas (fixtures)",
+    "workflow_run": "49888605507"
+  }
+}
