@@ -22,6 +22,8 @@ on:
       - 'library-operational/livros/test_priorizar_pendencias_privadas.py'
       - 'library-operational/livros/revisao_conjunta_seis_livros.py'
       - 'library-operational/livros/test_revisao_conjunta_seis_livros.py'
+      - 'library-operational/livros/contratos_mecanicos_locais.py'
+      - 'library-operational/livros/test_contratos_mecanicos_locais.py'
       - '.github/workflows/regras-cruas-privadas.yml'
   pull_request:
     paths:
@@ -44,6 +46,8 @@ on:
       - 'library-operational/livros/test_priorizar_pendencias_privadas.py'
       - 'library-operational/livros/revisao_conjunta_seis_livros.py'
       - 'library-operational/livros/test_revisao_conjunta_seis_livros.py'
+      - 'library-operational/livros/contratos_mecanicos_locais.py'
+      - 'library-operational/livros/test_contratos_mecanicos_locais.py'
       - '.github/workflows/regras-cruas-privadas.yml'
 permissions:
   contents: read
@@ -57,4 +61,4 @@ jobs:
           python-version: '3.13'
       - name: Testar exportacao privada sem dados editoriais
         working-directory: library-operational/livros
-        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta test_exclusoes_auxiliares test_revisao_conjunta_seis_livros
+        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta test_exclusoes_auxiliares test_revisao_conjunta_seis_livros test_contratos_mecanicos_locais
