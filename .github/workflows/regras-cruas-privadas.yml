@@ -16,6 +16,7 @@ on:
       - 'library-operational/livros/fechar_pendencias_sem_corpo.py'
       - 'library-operational/livros/test_preservacao_mecanica_5etools.py'
       - 'library-operational/livros/test_auditoria_conjunta.py'
+      - 'library-operational/livros/test_exclusoes_auxiliares.py'
       - 'library-operational/livros/test_auditar_unidades_independente.py'
       - 'library-operational/livros/priorizar_pendencias_privadas.py'
       - 'library-operational/livros/test_priorizar_pendencias_privadas.py'
@@ -35,6 +36,7 @@ on:
       - 'library-operational/livros/fechar_pendencias_sem_corpo.py'
       - 'library-operational/livros/test_preservacao_mecanica_5etools.py'
       - 'library-operational/livros/test_auditoria_conjunta.py'
+      - 'library-operational/livros/test_exclusoes_auxiliares.py'
       - 'library-operational/livros/test_auditar_unidades_independente.py'
       - 'library-operational/livros/priorizar_pendencias_privadas.py'
       - 'library-operational/livros/test_priorizar_pendencias_privadas.py'
@@ -51,4 +53,4 @@ jobs:
           python-version: '3.13'
       - name: Testar exportacao privada sem dados editoriais
         working-directory: library-operational/livros
-        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta
+        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente test_auditar_unidades_independente test_priorizar_pendencias_privadas test_preservacao_mecanica_5etools test_auditoria_conjunta test_exclusoes_auxiliares
