@@ -51,16 +51,36 @@ NONRULE_HEADINGS = re.compile(r'(?i)^(credits?|acknowledg(?:e)?ments?|copyright|
 
 
 def render_string(value):
-    """Conserva números, expressões e condições; remove marcação de interface."""
-    if not isinstance(value, str): return value
+    """Converte tags de apresentação preservando semântica mecânica explícita.
+
+    Não apaga tokens 5e.tools como Hit, Saving Throw, DC ou rolagem de ataque.
+    Links internos conservam apenas o rótulo visível, sem páginas/publicações.
+    Regras não declaradas na origem jamais são completadas por inferência.
+    """
+    if not isinstance(value, str):return value
     def repl(m):
-        kind, body=m.group(1),m.group(2)
-        first=body.split('|',1)[0]
+        kind,body=m.group(1),m.group(2)
+        first=body.split('|',1)[0].strip()
+        fixed={
+            'h':'Hit:', 'hom':'Hit or Miss:',
+            'actSaveFail':'Failed Save:', 'actSaveSuccess':'Successful Save:',
+            'actSaveSuccessOrFail':'Successful or Failed Save:',
+            'actTrigger':'Trigger:', 'actResponse':'Response:',
+            'hitYourSpellAttack':'spell attack bonus',
+        }
+        if kind in fixed:return fixed[kind]
+        if kind=='dc':return 'DC '+first
         if kind=='hit' and re.fullmatch(r'-?\d+',first):
             return first if first.startswith('-') else '+'+first
-        if kind in ('h','hitTag'): return ''
-        if kind == 'recharge': return 'recharge '+first
-        return first
+        if kind=='actSave':return 'Saving Throw ('+first.upper()+'):' if first else 'Saving Throw:'
+        if kind in ('atk','atkr'):
+            return 'Attack Roll ('+first+'):' if first else 'Attack Roll:'
+        if kind=='chance':return first+'% chance' if first else 'chance (unspecified)'
+        if kind=='recharge':return 'Recharge '+first if first else 'Recharge (unspecified)'
+        if kind in ('scaledamage','scaledice'):
+            fields=body.split('|')
+            return kind+'('+'; '.join(fields)+')'
+        return first if first else '[tag:'+kind+']'
     for _ in range(12):
         newer=TAG.sub(repl,value)
         if newer==value:break
@@ -74,6 +94,29 @@ def clean(node):
         if isinstance(node.get('type'),str) and node['type'] in MEDIA_TYPES:return None
         result={}
         for k,v in node.items():
+            # _copy/_versions podem guardar operações mecânicas e exceções.
+            # Preserva as operações, sem promover a regra-base não resolvida.
+            if k == '_copy' and isinstance(v,dict):
+                content={}
+                for attr in ('name','shortName','className','subclassName'):
+                    if isinstance(v.get(attr),str):content[attr]=render_string(v[attr])
+                if '_mod' in v:content['operacoes']=clean(v['_mod'])
+                if '_templates' in v:content['modelos']=[clean({'name':t.get('name')}) for t in v['_templates'] if isinstance(t,dict)]
+                if content:result['heranca_de_regra_nao_resolvida']=content
+                continue
+            if k == '_versions' and isinstance(v,list):
+                versions=[]
+                for child in v:
+                    if not isinstance(child,dict):continue
+                    version={}
+                    for attr in ('name','shortName'):
+                        if isinstance(child.get(attr),str):version[attr]=render_string(child[attr])
+                    if '_mod' in child:version['operacoes']=clean(child['_mod'])
+                    for attr in ('speed','trait','action','bonus','resist','immune','vulnerable','spellcasting','ac','hp','conditionImmune'):
+                        if attr in child:version[attr]=clean(child[attr])
+                    if version:versions.append(version)
+                if versions:result['variantes_de_regra_nao_aplicadas']=versions
+                continue
             if (k in METADATA_KEYS or k.startswith('_') or k.lower() in ('id','uid')
                 or k.lower().endswith('source') or k.lower().endswith('page')
                 or 'credit' in k.lower()): continue
@@ -162,6 +205,13 @@ def classify_record(r):
         if cat in MECHANICAL or cat.endswith('Fluff') or cat in ('magicItems','itemEntry'):
             if isinstance(data,dict) and has_rule_text(text_from(data)):
                 return 'revisar','conteudo_mecanico_em_contexto_secundario'
+    # Cartas e baralhos contêm efeitos mecânicos próprios; não são metadados.
+    if part=='contexto_nao_classificado' and cat in ('card','deck') and isinstance(data,dict):
+        return ('candidata' if has_rule_text(text_from(data)) else 'revisar'),'baralho_efeito_a_conferir'
+    # Quickrefs derivadas podem conter efeitos; conferir antes de descartar.
+    if part=='derivado_ou_demonstracao' and cat=='data' and isinstance(data,dict):
+        if has_rule_text(text_from(data)):
+            return 'revisar','regra_em_quickref_derivado'
     if part=='adaptador_foundry':return 'excluido','adaptador_derivado'
     if part=='indice_magias':return 'excluido','indice_sem_texto_de_regra'
     if part=='fragmento_fonte_secundaria':return 'excluido','referencia_externa'
