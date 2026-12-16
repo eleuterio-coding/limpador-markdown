@@ -1,0 +1,97 @@
+{
+  "format": "hub-extractor-seis-livros/v6.0",
+  "date": "2026-12-16",
+  "branch": "dev/srd-5.2.1",
+  "source": "6 ZIPs historicos privados, sem consultas externas",
+  "scope": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "method": [
+    "reconciliacao de SHA-256 dos seis ZIPs e dos JSONs v5",
+    "reclassificacao estrutural de titulos, falas, creditos e panteoes",
+    "segunda passagem de enunciados operacionais",
+    "resolucao de heranca pela abreviacao exata com fonte e categoria",
+    "testes mecanicos deterministas",
+    "verificacao de conservacao do inventario",
+    "fixture tests no CI"
+  ],
+  "totals": {
+    "candidates_consultative": 12359,
+    "candidates_new": 4,
+    "contexts_classified": 528,
+    "remaining_semantic_review": 2612,
+    "copy_compositions_syntactic": 598,
+    "copy_bases_missing": 16,
+    "version_compositions_syntactic": 90,
+    "mechanical_component_tests_passed": 7996,
+    "numeric_source_conflicts": 1,
+    "contentless_closed_previously": 68,
+    "semantically_homologated_books": 0
+  },
+  "by_book": {
+    "XPHB": {
+      "candidates": 2989,
+      "contexts": 196,
+      "pending": 273,
+      "copies_resolved": 1,
+      "copies_missing": 0
+    },
+    "XDMG": {
+      "candidates": 3155,
+      "contexts": 141,
+      "pending": 839,
+      "copies_resolved": 56,
+      "copies_missing": 0
+    },
+    "XMM": {
+      "candidates": 2350,
+      "contexts": 16,
+      "pending": 505,
+      "copies_resolved": 340,
+      "copies_missing": 0
+    },
+    "TCE": {
+      "candidates": 1393,
+      "contexts": 72,
+      "pending": 305,
+      "copies_resolved": 48,
+      "copies_missing": 2
+    },
+    "MTF": {
+      "candidates": 1251,
+      "contexts": 77,
+      "pending": 578,
+      "copies_resolved": 88,
+      "copies_missing": 13
+    },
+    "XGE": {
+      "candidates": 1221,
+      "contexts": 26,
+      "pending": 112,
+      "copies_resolved": 65,
+      "copies_missing": 1
+    }
+  },
+  "conservation": "12359+2612+528+68=15567",
+  "unverified": [
+    "completude_editorial_dos_livros",
+    "decisoes_semanticas_finais_dos_2612_fragmentos",
+    "homologacao_individual_das_regras",
+    "16_bases_nao_fornecidas",
+    "efeitos_e_interacoes_completos"
+  ],
+  "gates": {
+    "crc_sources_validated": true,
+    "v5_sha256_validated": true,
+    "v6_outputs_crc_validated": true,
+    "semantic_book_complete": false,
+    "hub_import": false,
+    "deploy": false,
+    "public_book_payload": false
+  }
+}
