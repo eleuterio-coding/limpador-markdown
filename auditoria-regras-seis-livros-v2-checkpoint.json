@@ -1,0 +1,81 @@
+{
+  "format": "hub-rpg-extrator-auditoria-unidades/2.0",
+  "date": "2026-12-16",
+  "branch": "dev/srd-5.2.1",
+  "scope": "6 pacotes personalizados privados; sem fonte externa",
+  "codes": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "total_source_records": 10720,
+  "candidate_records": 11643,
+  "pending_semantic_classification": 3330,
+  "source_chapter_leaves_reconciled": 22229,
+  "source_chapter_leaves_unmatched": 0,
+  "triage": {
+    "high": 501,
+    "medium": 780,
+    "low": 2049,
+    "kind": "priorizacao_sem_aprovacao"
+  },
+  "by_book": {
+    "XPHB": {
+      "candidates": 2915,
+      "pending": 544,
+      "leaves": 3891
+    },
+    "XDMG": {
+      "candidates": 2908,
+      "pending": 1177,
+      "leaves": 7592
+    },
+    "XMM": {
+      "candidates": 2224,
+      "pending": 308,
+      "leaves": 2412
+    },
+    "TCE": {
+      "candidates": 1317,
+      "pending": 447,
+      "leaves": 2566
+    },
+    "MTF": {
+      "candidates": 1160,
+      "pending": 644,
+      "leaves": 2847
+    },
+    "XGE": {
+      "candidates": 1119,
+      "pending": 210,
+      "leaves": 2921
+    }
+  },
+  "tests": {
+    "local_synthetic": 11,
+    "local_result": "passed",
+    "ci_workflow": "regras-cruas-privadas.yml"
+  },
+  "source_integrity": {
+    "zip_crc_validated": true,
+    "official_editorial_completeness": false,
+    "historical_preflight_hash_match": "not_verified",
+    "partial_filename_flags": [
+      "XDMG",
+      "TCE"
+    ]
+  },
+  "quality_gates": {
+    "structural_reconciliation": true,
+    "semantic_completeness": false,
+    "normative_homologation": false,
+    "mechanical_execution": false,
+    "hub_import": false,
+    "public_release": false
+  },
+  "private_data_published": false,
+  "note": "Zero lacunas no escopo das folhas textuais verificadas nao significa 100% de regras presentes/validadas; nenhum pendente foi descartado por heuristica."
+}
