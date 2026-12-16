@@ -42,3 +42,9 @@ Os 528 fragmentos incluem 233 rotulos ligados por nome unico a candidatos existe
 - Importacao no Hub, homologacao de todas as regras, deploy e publicacao de texto editorial permanecem bloqueados.
 
 O criterio de encerramento integral continua exigindo evidencias semanticas por regra; nenhum indicador numerico isolado o substitui.
+
+## Auditoria de conservacao final
+
+O comando `auditar_conservacao_v6.py` faz segunda conferencia independente por *multiconjunto* de hashes apos a limpeza documental e a interpolacao local documentada. Resultado real: 15.567 registros da fonte extraida reconciliados entre candidatos, pendencias, contextos e registros sem corpo, **zero ausencias e zero excedentes**, nos seis livros. Os 12.359 candidatos finais tambem foram verificados contra os JSONs de origem. Os seis JSONs consultivos nao contem chaves de fonte ou pagina. A conferencia **nao** constitui prova de que cada regra foi interpretada corretamente.
+
+Workflow de fixtures v6: [65 testes concluidos com sucesso](https://github.com/eleuterio-coding/rpg-extractor/actions/runs/49930198048).
