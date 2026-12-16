@@ -10,8 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from extrair_exaustivo_privado import CODES, process
-from auditar_fidelidade_integral import assess
-from fechar_pendencias_sem_corpo import reconcile
+from auditar_todos_candidatos_privados import audit_book
+from fechar_pendencias_sem_corpo import run as reconciliar
 
 
 def localizar(codigo, diretorio):
@@ -56,21 +56,23 @@ def executar(diretorio_zip, saida_privada):
     pendencias = destino / 'auditoria'
     fechamentos = destino / 'pendencias_reconciliadas'
     process(fontes, regras, pendencias)
-    separacao = reconcile(pendencias, fechamentos)
+    separacao = reconciliar(pendencias, fechamentos)
     resumo = {}
     for codigo, zip_path in fontes.items():
-        resultado = assess(codigo, zip_path, regras, pendencias)
-        dados = resultado['contagens']
+        resultado = audit_book(codigo, zip_path, regras, pendencias)
+        dados = resultado['totais']
+        if resultado['falhas_estruturais']:
+            raise ValueError('Divergências estruturais impedem o encerramento de '+codigo)
         (destino / 'auditoria').mkdir(parents=True, exist_ok=True)
         (pendencias / (codigo + '-diagnostico-individual.json')).write_text(
-            json.dumps({k:v for k,v in resultado.items() if k != 'classificacao_pendentes'},
+            json.dumps({k:v for k,v in resultado.items() if k != 'avisos'},
                        ensure_ascii=False,indent=2) + '\n', encoding='utf8')
         resumo[codigo] = {
-            'candidatos_conferidos':dados['distintos_candidatos'],
-            'pendencias_iniciais_conferidas':dados['distintos_pendentes'],
-            'pendencias_estritamente_encerradas':separacao[codigo]['sem_corpo_encerradas'],
-            'pendencias_semanticas_restantes':separacao[codigo]['pendencias_restantes'],
-            'alertas_e_defeitos':dados['defeitos_e_alertas'],
+            'candidatos_conferidos':dados['candidata_itens_conferidos'],
+            'pendencias_iniciais_conferidas':dados['revisar_itens_conferidos'],
+            'pendencias_estritamente_encerradas':separacao[codigo]['sem_corpo'],
+            'pendencias_semanticas_restantes':separacao[codigo]['pendentes'],
+            'alertas_e_defeitos':dados['avisos_e_falhas'],
             'herancas':herancas(zip_path),
             'homologacoes_semanticas':0,
             'integracao_ao_hub_autorizada':False,
