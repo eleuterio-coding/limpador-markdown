@@ -18,10 +18,12 @@ class TestRegrasCruas(unittest.TestCase):
             records=[
                 {'category':'spell','partition':'entidade_candidata','data':{'source':code,'name':'Magia Fictícia','page':42,'entries':['{@damage 2d6} pontos'],'referenceSources':['EXTERNAL']}},
                 {'category':'monsterFluff','partition':'complemento','data':{'source':code,'name':'Lenda Fictícia','entries':['mito']}},
+                {'category':'table','partition':'derivado_ou_demonstracao','data':{'caption':'Tabela de testes','rows':[['1','Make a DC 12 saving throw.']]}},
                 {'category':'book-'+code.lower(),'partition':'livro_composto','data':{'bookData':[{'data':[{'type':'section','name':'Combate','entries':['You can make an attack.',{'type':'entries','name':'Teste','entries':['You must roll 1d20.']}]},{'type':'section','name':'Introduction','entries':['Story only.']}]}]}}
             ]
             with zipfile.ZipFile(p,'w') as z:
                 z.writestr('manifesto.json',json.dumps({'code':code,'bloquear_importacao':True}))
+                z.writestr('rc4/diagnostico.json',json.dumps({'scope':{'publication':code}}))
                 z.writestr('registros.jsonl','\n'.join(json.dumps(x) for x in records))
             self.sources[code]=p
 
@@ -31,17 +33,21 @@ class TestRegrasCruas(unittest.TestCase):
         self.assertEqual(set(result),set(CODES))
         for code in CODES:
             data=json.loads((out/f'{code}.json').read_text())
-            self.assertEqual(len(data),3)
+            self.assertEqual(len(data),4)
             txt=json.dumps(data,ensure_ascii=False)
             for key in ('"source"','"page"','referenceSources','Story only','monsterFluff','{@'):
                 self.assertNotIn(key,txt)
             self.assertIn('2d6',txt)
         self.assertFalse(json.loads((self.root/'auditoria/auditoria-extracao.json').read_text())['XPHB']['integralmente_auditado'])
+        review=json.loads((self.root/'auditoria/XPHB-revisar.json').read_text())
+        self.assertTrue(any('Story only' in str(x) for x in review))
+        self.assertFalse(any('Story only' in str(x) for x in data))
+        self.assertIn('tabela',json.dumps(data,ensure_ascii=False).lower())
 
     def test_filtra_um_livro_e_validacao_de_gates(self):
         out=self.root/'saida'
         result=run(self.sources,out,selected=['TCE'])
-        self.assertEqual(result,{'TCE':3})
+        self.assertEqual(result,{'TCE':4})
         self.assertFalse((out/'XPHB.json').exists())
         with self.assertRaisesRegex(ValueError,'livro desconhecido'):
             run(self.sources,out,selected=['PHB'])
