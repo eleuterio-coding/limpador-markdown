@@ -1,0 +1,62 @@
+{
+  "format": "hub-extractor-revisao-conjunta/4.0",
+  "date": "2026-12-16",
+  "branch": "dev/srd-5.2.1",
+  "sources": "seis_ZIPs_privados_fornecidos_pelo_usuario_sem_downloads",
+  "scope": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "execution": {
+    "source_records_inspected": 10720,
+    "candidates_compared_with_source": 11696,
+    "pending_records_inspected": 3871,
+    "contentless_closed_with_strict_rule": 68,
+    "semantic_pending": 3803,
+    "chapter_text_units_reconciled": 22229,
+    "structural_missing_chapter_units": 0,
+    "copy_bases_resolved_to_existing_local_record_for_future_composition": 597,
+    "copy_bases_missing_or_external": 17,
+    "source_fidelity_alert_events": 805,
+    "elementary_mechanical_field_checks_passed": 9648,
+    "anomalies_in_elementary_contracts": 3,
+    "semantic_rules_homologated": 0
+  },
+  "changes": [
+    "Preserva campos anteriormente omitidos nas estruturas _copy e _versions.",
+    "Executa auditoria de origem de candidatos, pendentes e bases de heranca.",
+    "Valida contratos mecanicos locais sem inventar efeitos ou homologacao.",
+    "Orquestra reexecucao de seis fontes e conserva relatorios privados por registro."
+  ],
+  "gates": {
+    "structural_reconciliation_passed": true,
+    "synthetic_ci_passed": true,
+    "semantic_review_of_all_records_finished": false,
+    "all_rule_exceptions_verified": false,
+    "all_dependency_compositions_proven": false,
+    "editorial_completeness_proven": false,
+    "hub_import_authorized": false,
+    "production_release_authorized": false
+  },
+  "warnings": [
+    "3.803 fragmentos ainda exigem decisão semântica individual.",
+    "Os 11.696 candidatos têm fidelidade estrutural verificada, mas não homologação funcional integral.",
+    "597 bases locais localizadas não implicam que os respectivos patches _mod tenham sido corretamente compostos.",
+    "17 bases ausentes ou externas impedem aplicar heranças sem fontes adicionais.",
+    "805 eventos de alerta podem se sobrepor e não representam número de regras distintas.",
+    "Os arquivos XDMG e TCE são identificados como parciais; integridade editorial não provada."
+  ],
+  "privacy": {
+    "book_payload_committed": false,
+    "book_payload_in_public_assets": false
+  },
+  "tests": {
+    "github_workflow": "Regras cruas privadas (fixtures)",
+    "status": "success",
+    "evidence_run": "49894334123"
+  }
+}
