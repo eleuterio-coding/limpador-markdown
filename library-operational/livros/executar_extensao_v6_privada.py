@@ -13,6 +13,7 @@ from reclassificar_contextos_verificaveis import process as reclassify
 from detectar_operacoes_omitidas_privadas import run as recover
 from resolver_dependencias_privadas import run as resolve
 from verificar_tabelas_formulas_privadas import run as check_mechanics
+from auditar_conservacao_v6 import run as verify_conservation
 
 def file_hash(path):
     h=sha256()
@@ -81,6 +82,7 @@ def execute(v5,zipdir,out):
         'avisos':['O contexto reclassificado e conservado, nao descartado.',
                   'Composicao _copy/_versions ainda demanda verificacao funcional.',
                   'Faltam referencias das edicoes PHB/MM antigas; nao misturar XPHB/XMM.']}
+    verify_conservation(v5,out,audit/'inventario-proveniencia-v6.json')
     save(out/'checkpoint-privado-v6.json',checkpoint)
     pack(out/'seis-livros-regras-consultivas-v6.zip',out,[final])
     pack(out/'auditoria-privada-v6.zip',out,[audit,out/'checkpoint-privado-v6.json'])
