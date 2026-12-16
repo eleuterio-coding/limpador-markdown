@@ -31,7 +31,8 @@ METADATA_KEYS = frozenset(('source','page','originalPage','pageOriginal','pageNu
 MEDIA_TYPES = frozenset(('image','gallery','galleryRow','inlineImage','video','audio',
     'flowchart','galleryImage','map','section-divider'))
 CONTENT_KEYS = frozenset(('entries','entry','items','rows','footnotes','colLabels',
-    'headerEntries','footerEntries','text','caption','description','data'))
+    'headerEntries','footerEntries','text','caption','description','data',
+    'tables','sections','entriesHigherLevel','nestedEntries','rules','cells','result','effect','formula'))
 RULE_WORDS = re.compile(r'(?i)(?:\b(?:can|may|must|cannot|can.t|only|never|always|'
     r'when|whenever|until|unless|if|as long as|require[ds]?|prerequisite|'
     r'action|reaction|attack|damage|saving throw|ability check|skill check|'
@@ -129,12 +130,13 @@ def walk_book(node,context=(),pointer=''):
             yield ('tabela',title,table,pointer,flag)
         # Não percorrer a tabela uma segunda vez.
         return
-    for key in ('entries','entry','items','rows','footnotes','headerEntries','footerEntries','text','description','data'):
+    for key in ('entries','entry','items','rows','footnotes','headerEntries','footerEntries','text','description','data',
+                'tables','sections','entriesHigherLevel','nestedEntries','rules','cells','result','effect','formula'):
         value=node.get(key)
         if value is None:continue
         yield from walk_book(value,next_context,pointer+'/'+key)
     # Parte dos blocos de regra contém exclusivamente parâmetros e nenhum texto.
-    if not any(k in node for k in CONTENT_KEYS) and node.get('type') in ('inset','options','abilityDc','abilityAttackMod','bonus','dice'):
+    if not any(k in node for k in CONTENT_KEYS) and (node.get('type') in ('inset','options','abilityDc','abilityAttackMod','bonus','dice') or any(k in node for k in ('dc','formula','roll','damage','recharge','dice','charges','cost'))):
         payload=clean(node)
         if payload:yield ('bloco',title,payload,pointer,'revisar')
 
