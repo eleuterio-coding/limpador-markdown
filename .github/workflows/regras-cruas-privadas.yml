@@ -1,0 +1,26 @@
+name: Regras cruas privadas (fixtures)
+on:
+  push:
+    branches: [dev/srd-5.2.1]
+    paths:
+      - 'library-operational/livros/extrair_regras_cruas_privadas.py'
+      - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
+      - '.github/workflows/regras-cruas-privadas.yml'
+  pull_request:
+    paths:
+      - 'library-operational/livros/extrair_regras_cruas_privadas.py'
+      - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
+      - '.github/workflows/regras-cruas-privadas.yml'
+permissions:
+  contents: read
+jobs:
+  testes-sinteticos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Testar exportacao privada sem dados editoriais
+        working-directory: library-operational/livros
+        run: python -m unittest -v test_extrair_regras_cruas_privadas
