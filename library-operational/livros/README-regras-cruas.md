@@ -23,3 +23,30 @@ A seleção cobre entidades mecânicas candidatas da camada entidade_candidata e
     python3 -m unittest -v test_extrair_regras_cruas_privadas
 
 Testes usam exclusivamente fixtures sintéticas. Os seis ZIPs reais devem ser processados e verificados localmente, sem upload para o GitHub.
+
+
+## Auditoria ampliada de completude estrutural (16/12/2026)
+
+O exportador atualizado nao descarta silenciosamente paragrafos dos livros: cada
+fragmento detectado segue para CODIGO.json (candidato) ou, quando --audit-dir
+foi definido, CODIGO-revisar.json (pendente). A categoria de tabelas e variantes
+fora da particao principal e examinada separadamente. Adapters derivados nao
+sao promovidos.
+
+Executar sobre os ZIPs privados:
+
+    python3 library-operational/livros/extrair_regras_cruas_privadas.py \
+       --zip-dir /local/privado/zips --output /local/privado/regras \
+       --audit-dir /local/privado/auditoria
+
+Auditoria independente folha a folha dos capitulos, sem dados no GitHub:
+
+    PYTHONPATH=library-operational/livros python3 \
+       library-operational/livros/auditar_cobertura_capitulos.py \
+       --zip-dir /local/privado/zips --output /local/privado/regras \
+       --review-dir /local/privado/auditoria
+
+Um resultado de zero folhas nao representadas prova apenas cobertura textual
+dentro do escopo materializado (saidas + revisao), nao inexistencia de regras
+pendentes, interpretacao correta, disponibilidade integral de publicacoes ou
+homologacao mecanica. Nao apagar a fila de revisao para apresentar 100%.
