@@ -1,0 +1,90 @@
+{
+  "format": "hub-rpg-regras-8-frentes/5.0",
+  "data": "2026-12-16",
+  "publicacoes": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "repositorio": "eleuterio-coding/rpg-extractor",
+  "branch": "dev/srd-5.2.1",
+  "totals": {
+    "registros_origem_examinados": 10720,
+    "candidatos_anteriores": 11696,
+    "fragmentos_originais": 3871,
+    "fragmentos_promovidos_a_candidatos": 659,
+    "candidatos_consultivos_finais": 12355,
+    "fragmentos_restantes_para_revisao_semantica": 3144,
+    "registros_estritamente_sem_corpo": 68,
+    "herancas_copy_compostas_sintaticamente": 597,
+    "herancas_sem_base_local": 17,
+    "variantes_versions_compostas_sintaticamente": 90,
+    "interpolacoes_locais_de_parametros": 19,
+    "verificacoes_componentes_passaram": 7996,
+    "tabelas_rolagem_com_cobertura_conferida": 577,
+    "resultados_de_rolagem_testados": 17182,
+    "incongruencias_numericas_confirmadas": 1,
+    "unidades_textuais_de_capitulos_reconciliadas": 22229,
+    "lacunas_estruturais_detectadas": 0,
+    "regras_homologadas_semanticamente_completo": 0
+  },
+  "livros": {
+    "XPHB": {
+      "candidatos": 2988,
+      "recuperados": 73,
+      "pendentes": 470
+    },
+    "XDMG": {
+      "candidatos": 3153,
+      "recuperados": 192,
+      "pendentes": 982
+    },
+    "XMM": {
+      "candidatos": 2350,
+      "recuperados": 126,
+      "pendentes": 521
+    },
+    "TCE": {
+      "candidatos": 1392,
+      "recuperados": 75,
+      "pendentes": 378
+    },
+    "MTF": {
+      "candidatos": 1251,
+      "recuperados": 91,
+      "pendentes": 655
+    },
+    "XGE": {
+      "candidatos": 1221,
+      "recuperados": 102,
+      "pendentes": 138
+    }
+  },
+  "qualidade": {
+    "zip_crc_valido": true,
+    "fontes_editoriais_brutas_embutidas": false,
+    "integridade_editorial_integral_comprovada": false,
+    "homologacao_semantica_integral": false,
+    "herancas_e_variantes_funcionalmente_homologadas": false,
+    "regras_liberadas_para_motor": false,
+    "importacao_hub_permitida": false,
+    "deploy_permitido": false,
+    "privacidade_dos_payloads_preservada": true
+  },
+  "testes": {
+    "locais": "33 testes aprovados",
+    "github_actions": "55 testes aprovados",
+    "run_id": 49926942236,
+    "scope_guard_run_id": 49926942174
+  },
+  "observacoes": [
+    "As 659 promocoes são candidatos consultivos, não homologação de todas as regras.",
+    "597 heranças e 90 variantes foram compostas em estrutura, sem validação semântica completa das interações.",
+    "Uma divergência aritmética da fonte em MTF Stone Cursed foi preservada e isolada; média de PV 19 contra fórmula 3d8+4.",
+    "XDMG e TCE estão nomeados como pacotes parciais; os manifestos dos seis ZIPs declaram rawIncluded=false.",
+    "Não publicar ZIPs, JSONs de livros, evidências detalhadas ou localizadores privados no GitHub."
+  ]
+}
