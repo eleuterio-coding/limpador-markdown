@@ -69,6 +69,8 @@ def render_string(value):
             'hitYourSpellAttack':'spell attack bonus',
         }
         if kind in fixed:return fixed[kind]
+        if kind=='actSaveFailBy':
+            return 'Failed Save by '+first+':' if first else 'Failed Save by:'
         if kind=='dc':return 'DC '+first
         if kind=='hit' and re.fullmatch(r'-?\d+',first):
             return first if first.startswith('-') else '+'+first
@@ -101,7 +103,14 @@ def clean(node):
                 for attr in ('name','shortName','className','subclassName'):
                     if isinstance(v.get(attr),str):content[attr]=render_string(v[attr])
                 if '_mod' in v:content['operacoes']=clean(v['_mod'])
-                if '_templates' in v:content['modelos']=[clean({'name':t.get('name')}) for t in v['_templates'] if isinstance(t,dict)]
+                if '_templates' in v:
+                    # Modelos podem conter parâmetros mecânicos além do nome.
+                    content['modelos']=[clean(t) for t in v['_templates'] if isinstance(t,dict)]
+                for attr,value in v.items():
+                    if attr not in ('name','shortName','className','subclassName','_mod','_templates',
+                                    'source','page','_preserve') and not attr.startswith('_'):
+                        kept=clean(value)
+                        if kept is not None:content[attr]=kept
                 if content:result['heranca_de_regra_nao_resolvida']=content
                 continue
             if k == '_versions' and isinstance(v,list):
@@ -112,8 +121,12 @@ def clean(node):
                     for attr in ('name','shortName'):
                         if isinstance(child.get(attr),str):version[attr]=render_string(child[attr])
                     if '_mod' in child:version['operacoes']=clean(child['_mod'])
-                    for attr in ('speed','trait','action','bonus','resist','immune','vulnerable','spellcasting','ac','hp','conditionImmune'):
-                        if attr in child:version[attr]=clean(child[attr])
+                    # Não descartar parâmetros de variantes não previstos numa lista fixa.
+                    for attr,value in child.items():
+                        if attr in ('name','shortName','_mod','source','page','_preserve') or attr.startswith('_'):
+                            continue
+                        kept=clean(value)
+                        if kept is not None:version[attr]=kept
                     if version:versions.append(version)
                 if versions:result['variantes_de_regra_nao_aplicadas']=versions
                 continue
