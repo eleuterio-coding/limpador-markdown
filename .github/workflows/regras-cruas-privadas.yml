@@ -7,6 +7,10 @@ on:
       - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
       - 'library-operational/livros/auditar_cobertura_capitulos.py'
       - 'library-operational/livros/test_auditar_cobertura_capitulos.py'
+      - 'library-operational/livros/extrair_exaustivo_privado.py'
+      - 'library-operational/livros/auditar_cobertura_independente.py'
+      - 'library-operational/livros/test_extrair_exaustivo_privado.py'
+      - 'library-operational/livros/test_auditar_cobertura_independente.py'
       - '.github/workflows/regras-cruas-privadas.yml'
   pull_request:
     paths:
@@ -14,6 +18,10 @@ on:
       - 'library-operational/livros/test_extrair_regras_cruas_privadas.py'
       - 'library-operational/livros/auditar_cobertura_capitulos.py'
       - 'library-operational/livros/test_auditar_cobertura_capitulos.py'
+      - 'library-operational/livros/extrair_exaustivo_privado.py'
+      - 'library-operational/livros/auditar_cobertura_independente.py'
+      - 'library-operational/livros/test_extrair_exaustivo_privado.py'
+      - 'library-operational/livros/test_auditar_cobertura_independente.py'
       - '.github/workflows/regras-cruas-privadas.yml'
 permissions:
   contents: read
@@ -27,4 +35,4 @@ jobs:
           python-version: '3.13'
       - name: Testar exportacao privada sem dados editoriais
         working-directory: library-operational/livros
-        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos
+        run: python -m unittest -v test_extrair_regras_cruas_privadas test_auditar_cobertura_capitulos test_extrair_exaustivo_privado test_auditar_cobertura_independente
