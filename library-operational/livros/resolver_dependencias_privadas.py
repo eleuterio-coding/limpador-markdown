@@ -35,6 +35,14 @@ def select_base(target, index):
     cp=target['data']['_copy']
     key=(target['category'],cp.get('name'),cp.get('source'))
     candidates=[r for r in index.get(key,[]) if r.get('id')!=target['id']]
+    # Algumas copias de itemType identificam a base por abreviacao e fonte.
+    # Nao interpretar abreviacao sem correspondencia unica, categoria e source.
+    if not candidates and not cp.get('name') and cp.get('abbreviation') and cp.get('source'):
+        candidates=[r for matches in index.values() for r in matches
+                    if r.get('id')!=target['id'] and r.get('category')==target['category']
+                    and isinstance(r.get('data'),dict)
+                    and r['data'].get('source')==cp['source']
+                    and r['data'].get('abbreviation')==cp['abbreviation']]
     for attr in ID_KEYS:
         if attr in cp:
             candidates=[r for r in candidates if r['data'].get(attr)==cp[attr]]
