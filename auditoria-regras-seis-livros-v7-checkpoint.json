@@ -1,0 +1,95 @@
+{
+  "format": "hub-extractor-regras-seis-livros/7.0",
+  "date": "2026-12-16",
+  "branch": "dev/srd-5.2.1",
+  "source": "6 ZIPs personalizados privados previamente autorizados; nenhuma fonte externa usada",
+  "books": [
+    "XPHB",
+    "XDMG",
+    "XMM",
+    "TCE",
+    "MTF",
+    "XGE"
+  ],
+  "source_inventory": {
+    "candidate_items_v6": 12359,
+    "pending_v6": 2612,
+    "items_classified_v7": 696,
+    "source_items_lost": 0,
+    "source_items_duplicated": 0
+  },
+  "results": {
+    "candidate_items_v7": 12461,
+    "new_candidates_v7": 102,
+    "reference_only_links": 66,
+    "linked_contexts": 527,
+    "linked_nonrule_quotes": 1,
+    "remaining_semantic_review": 1916,
+    "source_2014_external_inheritance_bases": 16,
+    "all_external_deltas_preserved": true,
+    "semantic_books_homologated": 0
+  },
+  "per_book": {
+    "XPHB": {
+      "candidates": 3011,
+      "new": 22,
+      "pending": 220
+    },
+    "XDMG": {
+      "candidates": 3194,
+      "new": 39,
+      "pending": 745
+    },
+    "XMM": {
+      "candidates": 2350,
+      "new": 0,
+      "pending": 108
+    },
+    "TCE": {
+      "candidates": 1426,
+      "new": 33,
+      "pending": 266
+    },
+    "MTF": {
+      "candidates": 1251,
+      "new": 0,
+      "pending": 484
+    },
+    "XGE": {
+      "candidates": 1229,
+      "new": 8,
+      "pending": 93
+    }
+  },
+  "source_anomaly": {
+    "book": "MTF",
+    "entity": "Stone Cursed",
+    "reported_average_hp": 19,
+    "reported_formula": "3d8 + 4",
+    "constitution": 14,
+    "calculated_formula_average": 17.5,
+    "consistent_formula_hypothesis": "3d8 + 6",
+    "source_unmodified": true
+  },
+  "test_evidence": {
+    "workflow": "Regras cruas privadas (fixtures)",
+    "run_id": 49933724206,
+    "synthetic_tests_passed": 75,
+    "guard_run_id": 49933724136,
+    "guard_result": "success"
+  },
+  "quality_gates": {
+    "structural_inventory_conservation": true,
+    "synthetic_ci_passed": true,
+    "documental_semantic_complete": false,
+    "all_rule_exceptions_homologated": false,
+    "all_original_books_editorial_complete": false,
+    "native_hub_import_allowed": false,
+    "production_release_allowed": false
+  },
+  "privacy": {
+    "book_payload_published": false,
+    "private_semantic_evidence_committed": false
+  },
+  "note": "Classificacao de contexto sem marcador mecanico nao equivale a prova universal de ausencia de regra. Todos os contextos originais ficam disponiveis no relatorio privado."
+}
