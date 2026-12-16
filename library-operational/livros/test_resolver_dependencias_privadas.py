@@ -53,4 +53,22 @@ class ResolverTest(unittest.TestCase):
         apply_mod(a,{'entries':{'mode':'prependArr','items':'New text'}})
         self.assertEqual(a['entries'],['New text','Base text'])
 
+    def test_copia_de_itemtype_pela_abreviacao_unica(self):
+        base={'id':'s','category':'itemType','partition':'entidade_candidata',
+              'data':{'name':'Vehicle Water','abbreviation':'SHP','source':'XPHB','entries':['Ship']}}
+        target={'id':'a','category':'itemType','partition':'entidade_candidata',
+                'data':{'name':'Vehicle Air','abbreviation':'AIR','source':'XPHB',
+                        '_copy':{'abbreviation':'SHP','source':'XPHB'}}}
+        index={('itemType','Vehicle Water','XPHB'):[base],
+               ('itemType','Vehicle Air','XPHB'):[target]}
+        output,_,status=resolve_record(target,index)
+        self.assertEqual(status,'composicao_sintatica')
+        self.assertEqual(output['abbreviation'],'AIR')
+        self.assertEqual(output['entries'],['Ship'])
+        impostor={'id':'b','category':'itemType','partition':'entidade_candidata',
+                   'data':{'name':'Another Ship','abbreviation':'SHP','source':'XPHB'}}
+        output,_,status=resolve_record(target,{**index,('itemType','Another Ship','XPHB'):[impostor]})
+        self.assertIsNone(output)
+        self.assertEqual(status,'base_ambigua')
+
 if __name__=='__main__':unittest.main()
