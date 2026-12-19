@@ -73,7 +73,7 @@ assert.ok(inline,'Script da página ausente');
 new Function(inline[1]); // Verifica erros de sintaxe do script integrado.
 
 class FakeElement {
- constructor(){this.value='';this.children=[];this.textContent='';this.size=0;}
+ constructor(){this.value='';this.children=[];this.textContent='';this.size=0;this.style={};}
  append(...children){this.children.push(...children);}
  replaceChildren(){this.children=[];}
  setAttribute(){}
