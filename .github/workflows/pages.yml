@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validar detecção de módulos e sintaxe da interface
+        run: node tests/module-detector.test.cjs
       - name: Configurar Pages
         uses: actions/configure-pages@v5
       - name: Criar pacote do site
