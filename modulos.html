@@ -8,7 +8,7 @@
 <label for="files">Arquivos</label><input id="files" type="file" multiple accept=".json,.jsonl,application/json">
 <div id="drop" tabindex="0" style="border:2px dashed #8792a8;padding:24px;margin:12px 0;text-align:center">Arraste vários arquivos JSON ou JSONL aqui, ou use o seletor acima para adicionar mais.</div><p id="queueCount" role="status">0 arquivos</p><div id="queue"></div><button id="clear" type="button">Limpar fila</button><p>Objetos, listas de objetos ou registros com data são aceitos. Objetos agregados são mantidos inteiros. A sugestão usa somente o nome do arquivo, sem presumir o conteúdo.</p></section>
 <section><h2>03 Processar e exportar</h2><button id="run">Processar arquivos e gerar downloads individuais</button><pre id="result" role="status"></pre><div id="downloads"></div><p>Cada arquivo gera o JSON localizado com o nome do módulo e um relatório separado contendo o original, registros e pendências. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
-<script src="localization.js?v=20261219c"></script><script src="translation-providers.js?v=20261219c"></script><script src="localization-ui.js?v=20261219c"></script><script src="module-detector.js?v=20261219c"></script>
+<script src="localization.js?v=20261219c"></script><script src="translation-providers.js?v=20261219c"></script><script src="localization-ui.js?v=20261219c"></script><script src="module-detector.js?v=20261219d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
