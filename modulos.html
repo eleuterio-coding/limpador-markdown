@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Importação e localização de módulos</title>
+<style>body{font:16px system-ui;max-width:960px;margin:32px auto;padding:0 18px;background:#f5f6fa;color:#202638}section{background:white;padding:24px;border:1px solid #d9dce5;border-radius:12px;margin:16px 0}label{display:block;margin:12px 0 5px;font-weight:600}button,select,input{font:inherit;padding:8px;max-width:100%}button{margin:8px 8px 8px 0;cursor:pointer}progress{width:100%}.grid,.metrics{display:flex;gap:20px;flex-wrap:wrap}.grid>div,.metric{flex:1;min-width:180px}.metric strong{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#525b70}</style>
+<a href="index.html">← RPG Extractor</a><h1>Importação e localização de módulos</h1>
+<section id="sourceArea"><h2>01 Importar módulos</h2><p>Arquivos JSON ou JSONL de D&D 5e. Os originais serão preservados no pacote de saída. Selecione o módulo para cada lote.</p>
+<label for="module">Módulo</label><select id="module"></select>
+<label for="files">Arquivos</label><input id="files" type="file" multiple accept=".json,.jsonl,application/json">
+<p>Objetos, listas de objetos ou registros com data são aceitos. Objetos agregados são mantidos inteiros; não há classificação automática.</p></section>
+<section><h2>03 Processar e exportar</h2><button id="run">Processar e baixar pacote JSON</button><pre id="result" role="status"></pre><p>O pacote contém os arquivos originais, registros intermediários e visões localizadas consultivas. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
+<script src="localization.js"></script><script src="translation-providers.js"></script><script src="localization-ui.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const modules=['Antecedentes','Armaduras','Armas','Bugigangas','Classes','Comércio e Despesas','Equipamentos de Aventura','Ferramentas','Idiomas','Itens Mágicos','Maestrias de Arma','Magias','Monstros','Montarias e Veículos','Raças','Subclasses','Talentos'];
+for(const name of modules){const o=document.createElement('option');o.value=o.textContent=name;$('module').append(o);}
+$('l10nLanguage').value='pt';$('l10nUnits').value='metric';
+$('run').onclick=async()=>{
+ const files=Array.from($('files').files),module=$('module').value;
+ if(!files.length){$('result').textContent='Selecione pelo menos um arquivo.';return;}
+ $('run').disabled=$('files').disabled=$('module').disabled=true;
+ try{
+ const originals=[],records=[];
+ for(const [i,file] of files.entries()){
+ const raw=await file.text();originals.push({name:file.name,content:raw});
+ const parsed=file.name.toLowerCase().endsWith('.jsonl')?raw.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)):JSON.parse(raw);
+ const list=Array.isArray(parsed)?parsed:[parsed];
+ for(const [j,item] of list.entries()){
+ if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Registro inválido em '+file.name+' #'+(j+1));
+ const wrapped=typeof item.id==='string'&&item.data&&typeof item.data==='object'&&!Array.isArray(item.data);
+ records.push({... (wrapped?item:{}),id:'import:'+i+':'+j,originalId:wrapped?item.id:null,module,sourceFile:file.name,data:wrapped?item.data:item});
+ }
+ }
+ if(!records.length)throw Error('Nenhum registro encontrado.');
+ const entries=[['registros.jsonl',records.map(x=>JSON.stringify(x)).join('\n')+'\n']];
+ await RPGL10nUI.append(entries,'dnd');
+ const manifest=entries.find(x=>x[0]==='localizacao/manifesto.json');
+ const report=manifest?JSON.parse(manifest[1]):null;
+ const bundle={format:'rpg-module-localization-v1',module,system:'dnd',originals,files:entries.map(([path,content])=>({path,content})),reviewRequired:true};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=module.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-')+'-localizacao'+(report?.partial?'-parcial':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('result').textContent=records.length+' registro(s). '+(report?(report.pending+' pendência(s). Revisão obrigatória.'):'Originais exportados.');
+ }catch(e){$('result').textContent='Erro: '+e.message;}finally{$('run').disabled=$('files').disabled=$('module').disabled=false;}
+};
+</script></html>
