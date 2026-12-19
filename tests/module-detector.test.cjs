@@ -71,4 +71,29 @@ assert.match(html,/withoutModule[.]length/,'É obrigatório impedir exportação
 const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/);
 assert.ok(inline,'Script da página ausente');
 new Function(inline[1]); // Verifica erros de sintaxe do script integrado.
+
+class FakeElement {
+ constructor(){this.value='';this.children=[];this.textContent='';this.size=0;}
+ append(...children){this.children.push(...children);}
+ replaceChildren(){this.children=[];}
+ setAttribute(){}
+}
+const elements=new Map();
+const fakeDocument={
+ getElementById(id){if(!elements.has(id))elements.set(id,new FakeElement());return elements.get(id);},
+ createElement(){return new FakeElement();}
+};
+const browser=vm.createContext({document:fakeDocument,console});
+vm.runInContext(source,browser,{filename:'module-detector.js'});
+vm.runInContext(inline[1],browser,{filename:'modulos.html'});
+vm.runInContext("addFiles([{name:'spells.json',size:1},{name:'racial-feats.json',size:2},{name:'spells-and-weapons.json',size:3},{name:'unknown.json',size:4}])",browser);
+const queued=JSON.parse(vm.runInContext('JSON.stringify(queue.map(entry=>({name:entry.file.name,module:entry.module,status:entry.detection.status})))',browser));
+assert.equal(queued.length,4);
+assert.equal(queued[0].module,'Magias');
+assert.equal(queued[1].module,'Talentos Raciais');
+assert.equal(queued[2].status,'ambiguous');
+assert.equal(queued[2].module,'');
+assert.equal(queued[3].status,'unknown');
+assert.equal(queued[3].module,'');
+assert.match(elements.get('queueCount').textContent,/4 arquivo/);
 console.log('OK: '+cases.length+' casos positivos, 3 desconhecidos, 3 ambíguos, integridade da interface.');
