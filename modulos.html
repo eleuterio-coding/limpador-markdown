@@ -3,11 +3,11 @@
 <title>Importação e localização de módulos</title>
 <style>body{font:16px system-ui;max-width:960px;margin:32px auto;padding:0 18px;background:#f5f6fa;color:#202638}section{background:white;padding:24px;border:1px solid #d9dce5;border-radius:12px;margin:16px 0}label{display:block;margin:12px 0 5px;font-weight:600}button,select,input{font:inherit;padding:8px;max-width:100%}button{margin:8px 8px 8px 0;cursor:pointer}progress{width:100%}.grid,.metrics{display:flex;gap:20px;flex-wrap:wrap}.grid>div,.metric{flex:1;min-width:180px}.metric strong{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#525b70}</style>
 <a href="index.html">← RPG Extractor</a><h1>Importação e localização de módulos</h1>
-<section id="sourceArea"><h2>01 Importar módulos</h2><p>Arquivos JSON ou JSONL de D&D 5e. Os originais serão preservados no pacote de saída. Escolha o módulo padrão para novos arquivos e ajuste individualmente na fila.</p>
+<section id="sourceArea"><h2>01 Importar módulos</h2><p>Arquivos JSON ou JSONL de D&D 5e. O módulo é sugerido pelo nome do arquivo. Confira ou altere a seleção na fila. Os originais ficam no relatório de auditoria.</p>
 <label for="module">Módulo</label><select id="module"></select>
 <label for="files">Arquivos</label><input id="files" type="file" multiple accept=".json,.jsonl,application/json">
 <div id="drop" tabindex="0" style="border:2px dashed #8792a8;padding:24px;margin:12px 0;text-align:center">Arraste vários arquivos JSON ou JSONL aqui, ou use o seletor acima para adicionar mais.</div><p id="queueCount" role="status">0 arquivos</p><div id="queue"></div><button id="clear" type="button">Limpar fila</button><p>Objetos, listas de objetos ou registros com data são aceitos. Objetos agregados são mantidos inteiros; não há classificação automática.</p></section>
-<section><h2>03 Processar e exportar</h2><button id="run">Processar arquivos e gerar downloads individuais</button><pre id="result" role="status"></pre><div id="downloads"></div><p>Cada arquivo gera um pacote JSON independente, nomeado pelo módulo selecionado, com original, registros intermediários e visão localizada consultiva. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
+<section><h2>03 Processar e exportar</h2><button id="run">Processar arquivos e gerar downloads individuais</button><pre id="result" role="status"></pre><div id="downloads"></div><p>Cada arquivo gera o JSON localizado com o nome do módulo e um relatório separado contendo o original, registros e pendências. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
 <script src="localization.js"></script><script src="translation-providers.js"></script><script src="localization-ui.js"></script>
 <script>
 'use strict';
@@ -16,21 +16,60 @@ const modules=["Antecedentes","Armaduras e Escudos","Armas","Bugigangas","Classe
 for(const name of modules){const o=document.createElement('option');o.value=o.textContent=name;$('module').append(o);}
 $('l10nLanguage').value='pt';$('l10nUnits').value='metric';
 const queue=[];
+const stripName=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const aliases={
+'Antecedentes':['backgrounds','background'],
+'Armaduras e Escudos':['armaduras','armadura','armor','armour','shields','shield','escudos','escudo'],
+'Armas':['weapons','weapon','armas','arma'],
+'Bugigangas':['trinkets','trinket'],
+'Classes':['classes','class'],
+'Comércio e Despesas':['comercio','despesas','commerce','expenses'],
+'Equipamentos de Aventura':['equipment','adventuring equipment','equipamentos'],
+'Ferramentas':['tools','tool'],
+'Idiomas':['languages','language'],
+'Itens Mágicos':['magic items','magicitems','magic item','magicitem','itens magicos'],
+'Maestrias de Arma':['weapon mastery','weapon masteries','masteries'],
+'Magias':['spells','spell'],
+'Monstros':['monsters','monster','bestiary','creatures'],
+'Montarias e Veículos':['mounts','mount','vehicles','vehicle','montarias','veiculos'],
+'Raças':['races','race','species','especies'],
+'Subclasses':['subclasses','subclass'],
+'Talentos':['feats','feat'],
+'Regras da Casa':['homebrew rules','house rules','house rule'],
+'Maldições':['curses','curse'],
+'Bênçãos':['blessings','blessing'],
+'Encantos':['enchantments','enchantment'],
+'Ajudantes':['sidekicks','sidekick','helpers','helper'],
+'Talentos Raciais':['racial feats','racial feat'],
+'Venenos':['poisons','poison']
+};
+function guessModule(filename){
+ const base=stripName(filename.replace(/[.]jsonl?$/i,''));
+ const candidates=[];
+ for(const module of modules)for(const phrase of [module,...(aliases[module]||[])]){
+  const key=stripName(phrase);
+  if(base===key)candidates.push({module,score:1000+key.length});
+  else if((' '+base+' ').includes(' '+key+' '))candidates.push({module,score:100+key.length});
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ return candidates[0]?.module||null;
+}
+
 let busy=false;
 function renderQueue(){
  $('queueCount').textContent=queue.length+' arquivo(s) na fila';
  $('queue').replaceChildren();
  queue.forEach((entry,i)=>{
  const row=document.createElement('div');row.style.margin='8px 0';
- const name=document.createElement('span');name.textContent=entry.file.name+' ('+entry.file.size.toLocaleString('pt-BR')+' bytes) ';
+ const name=document.createElement('span');name.textContent=entry.file.name+' ('+entry.file.size.toLocaleString('pt-BR')+' bytes) '+(entry.autoDetected?'[reconhecido] ':'[conferir módulo] ');
  const select=document.createElement('select');select.setAttribute('aria-label','Módulo de '+entry.file.name);
  for(const m of modules){const o=document.createElement('option');o.value=o.textContent=m;select.append(o);}
- select.value=entry.module;select.disabled=busy;select.onchange=()=>entry.module=select.value;
+ select.value=entry.module;select.disabled=busy;select.onchange=()=>{entry.module=select.value;entry.autoDetected=false;};
  const remove=document.createElement('button');remove.textContent='Remover';remove.disabled=busy;remove.onclick=()=>{queue.splice(i,1);renderQueue();};
  row.append(name,select,remove);$('queue').append(row);
  });
 }
-function addFiles(files){if(busy)return;let rejected=0;for(const file of files){if(!/\.(json|jsonl)$/i.test(file.name)){rejected++;continue;}queue.push({file,module:$('module').value});}renderQueue();if(rejected)$('result').textContent=rejected+' arquivo(s) ignorado(s): formato não suportado.';}
+function addFiles(files){if(busy)return;let rejected=0;for(const file of files){if(!/\.(json|jsonl)$/i.test(file.name)){rejected++;continue;}const guessed=guessModule(file.name);queue.push({file,module:guessed||$('module').value,autoDetected:!!guessed});}renderQueue();if(rejected)$('result').textContent=rejected+' arquivo(s) ignorado(s): formato não suportado.';}
 $('files').onchange=()=>{addFiles($('files').files);$('files').value='';};
 $('drop').ondragover=e=>{e.preventDefault();};
 $('drop').ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files);};
@@ -46,7 +85,7 @@ $('run').onclick=async()=>{
  for(const a of $('downloads').querySelectorAll('a'))URL.revokeObjectURL(a.href);$('downloads').replaceChildren();$('result').textContent='';
  const counts=new Map();let stop=false;
  const pause=()=>{stop=true;};$('l10nPause').addEventListener('click',pause);
- try{for(const [i,entry] of files.entries()){if(stop)break;const {file,module}=entry;
+ try{await RPGL10nUI.ensureReady();for(const [i,entry] of files.entries()){if(stop)break;const {file,module}=entry;
  const originals=[],records=[];
  try{
  const raw=await file.text();originals.push({name:file.name,module,content:raw});
@@ -62,11 +101,31 @@ $('run').onclick=async()=>{
  await RPGL10nUI.append(entries,'dnd');
  const manifest=entries.find(x=>x[0]==='localizacao/manifesto.json');
  const report=manifest?JSON.parse(manifest[1]):null;
- const bundle={format:'rpg-module-localization-v1',module,system:'dnd',originals,files:entries.map(([path,content])=>({path,content})),reviewRequired:true};
- const url=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
+
+ const view=entries.find(x=>x[0]==='localizacao/visoes/registros.jsonl');
+ if(!view)throw Error('Visão localizada ausente.');
+ const localized=view[1].split(/\r?\n/).filter(Boolean).map(JSON.parse);
+ if(localized.length!==list.length)throw Error('Registros localizados divergentes.');
+ const translated=localized.map((row,j)=>{
+   const original=list[j];
+   return typeof original.id==='string'&&original.data&&typeof original.data==='object'&&!Array.isArray(original.data)
+      ?{...original,data:row.data}:row.data;
+ });
+ const partial=!report||report.partial||report.pending>0||report.localized!==report.eligible;
  const n=(counts.get(module)||0)+1;counts.set(module,n);
- const a=document.createElement('a');a.href=url;a.download=module+(n>1?' ('+n+')':'')+'.json';a.textContent='Baixar '+a.download+(report?.partial?' — parcial':'');const row=document.createElement('p');row.append(a);$('downloads').append(row);
- $('result').textContent+=file.name+' → '+a.download+': '+records.length+' registro(s). '+(report?(report.pending+' pendência(s). Revisão obrigatória.'):'Originais exportados.')+'\n';
+ const name=module+(n>1?' ('+n+')':'');
+ const extension=file.name.toLowerCase().endsWith('.jsonl')?'.jsonl':'.json';
+ const filename=name+(partial?' - PARCIAL':'')+extension;
+ const content=extension==='.jsonl'?translated.map(x=>JSON.stringify(x)).join('\n')+'\n':JSON.stringify(Array.isArray(parsed)?translated:translated[0],null,2);
+ function addDownload(filename,content){
+  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([content],{type:'application/json'}));link.download=filename;link.textContent='Baixar '+filename;
+  const row=document.createElement('p');row.append(link);$('downloads').append(row);
+ }
+ addDownload(filename,content);
+ const audit={format:'rpg-module-localization-v2',module,system:'dnd',sourceFile:file.name,originals,files:entries.map(([path,content])=>({path,content})),reviewRequired:true};
+ addDownload(name+' - relatorio.json',JSON.stringify(audit,null,2));
+ $('result').textContent+=file.name+' → '+filename+': '+records.length+' registro(s), '+(report?report.pending+' pendência(s)':'sem manifesto')+'. '+(partial?'TRADUÇÃO PARCIAL — revise.':'Processado — revisão obrigatória.')+'\n';
+
  }catch(e){$('result').textContent+=file.name+': erro: '+e.message+'\n';}
  }}finally{$('l10nPause').removeEventListener('click',pause);}
  }catch(e){$('result').textContent='Erro: '+e.message;}finally{busy=false;$('run').disabled=$('files').disabled=$('module').disabled=$('clear').disabled=false;renderQueue();}
