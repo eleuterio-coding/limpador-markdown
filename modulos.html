@@ -7,12 +7,12 @@
 <label for="module">Módulo</label><select id="module"></select>
 <label for="files">Arquivos</label><input id="files" type="file" multiple accept=".json,.jsonl,application/json">
 <div id="drop" tabindex="0" style="border:2px dashed #8792a8;padding:24px;margin:12px 0;text-align:center">Arraste vários arquivos JSON ou JSONL aqui, ou use o seletor acima para adicionar mais.</div><p id="queueCount" role="status">0 arquivos</p><div id="queue"></div><button id="clear" type="button">Limpar fila</button><p>Objetos, listas de objetos ou registros com data são aceitos. Objetos agregados são mantidos inteiros; não há classificação automática.</p></section>
-<section><h2>03 Processar e exportar</h2><button id="run">Processar e baixar pacote JSON</button><pre id="result" role="status"></pre><p>O pacote contém os arquivos originais, registros intermediários e visões localizadas consultivas. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
+<section><h2>03 Processar e exportar</h2><button id="run">Processar arquivos e gerar downloads individuais</button><pre id="result" role="status"></pre><div id="downloads"></div><p>Cada arquivo gera um pacote JSON independente, nomeado pelo módulo selecionado, com original, registros intermediários e visão localizada consultiva. Medidas numéricas estruturadas permanecem originais; consulte o relatório de conversões. Revise antes de importar no Hub.</p></section>
 <script src="localization.js"></script><script src="translation-providers.js"></script><script src="localization-ui.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const modules=['Antecedentes','Armaduras','Armas','Bugigangas','Classes','Comércio e Despesas','Equipamentos de Aventura','Ferramentas','Idiomas','Itens Mágicos','Maestrias de Arma','Magias','Monstros','Montarias e Veículos','Raças','Subclasses','Talentos'];
+const modules=['Antecedentes','Armaduras','Armas','Bugigangas','Classes','Comércio e Despesas','Equipamentos de Aventura','Ferramentas','Idiomas','Itens Mágicos','Maestrias de Arma','Magias','Monstros','Montarias e Veículos','Raças','Subclasses','Talentos','Outros'];
 for(const name of modules){const o=document.createElement('option');o.value=o.textContent=name;$('module').append(o);}
 $('l10nLanguage').value='pt';$('l10nUnits').value='metric';
 const queue=[];
@@ -39,12 +39,16 @@ $('drop').onkeydown=e=>{if(!busy&&(e.key==='Enter'||e.key===' ')){e.preventDefau
 $('clear').onclick=()=>{if(!busy){queue.length=0;renderQueue();}};
 $('l10nPause').textContent='Pausar e salvar pacote parcial';
 $('run').onclick=async()=>{
- const files=queue.slice(),module=files.every(x=>x.module===files[0]?.module)?files[0]?.module:'Multimodulos';
+ const files=queue.slice();
  if(!files.length){$('result').textContent='Selecione pelo menos um arquivo.';return;}
  busy=true;$('run').disabled=$('files').disabled=$('module').disabled=$('clear').disabled=true;renderQueue();
  try{
+ for(const a of $('downloads').querySelectorAll('a'))URL.revokeObjectURL(a.href);$('downloads').replaceChildren();$('result').textContent='';
+ const counts=new Map();let stop=false;
+ const pause=()=>{stop=true;};$('l10nPause').addEventListener('click',pause);
+ try{for(const [i,entry] of files.entries()){if(stop)break;const {file,module}=entry;
  const originals=[],records=[];
- for(const [i,entry] of files.entries()){const {file,module}=entry;
+ try{
  const raw=await file.text();originals.push({name:file.name,module,content:raw});
  const parsed=file.name.toLowerCase().endsWith('.jsonl')?raw.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)):JSON.parse(raw);
  const list=Array.isArray(parsed)?parsed:[parsed];
@@ -53,7 +57,6 @@ $('run').onclick=async()=>{
  const wrapped=typeof item.id==='string'&&item.data&&typeof item.data==='object'&&!Array.isArray(item.data);
  records.push({... (wrapped?item:{}),id:'import:'+i+':'+j,originalId:wrapped?item.id:null,module,sourceFile:file.name,data:wrapped?item.data:item});
  }
- }
  if(!records.length)throw Error('Nenhum registro encontrado.');
  const entries=[['registros.jsonl',records.map(x=>JSON.stringify(x)).join('\n')+'\n']];
  await RPGL10nUI.append(entries,'dnd');
@@ -61,8 +64,11 @@ $('run').onclick=async()=>{
  const report=manifest?JSON.parse(manifest[1]):null;
  const bundle={format:'rpg-module-localization-v1',module,system:'dnd',originals,files:entries.map(([path,content])=>({path,content})),reviewRequired:true};
  const url=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download=module.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-')+'-localizacao'+(report?.partial?'-parcial':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- $('result').textContent=records.length+' registro(s). '+(report?(report.pending+' pendência(s). Revisão obrigatória.'):'Originais exportados.');
+ const n=(counts.get(module)||0)+1;counts.set(module,n);
+ const a=document.createElement('a');a.href=url;a.download=module+(n>1?' ('+n+')':'')+'.json';a.textContent='Baixar '+a.download+(report?.partial?' — parcial':'');const row=document.createElement('p');row.append(a);$('downloads').append(row);
+ $('result').textContent+=file.name+' → '+a.download+': '+records.length+' registro(s). '+(report?(report.pending+' pendência(s). Revisão obrigatória.'):'Originais exportados.')+'\n';
+ }catch(e){$('result').textContent+=file.name+': erro: '+e.message+'\n';}
+ }}finally{$('l10nPause').removeEventListener('click',pause);}
  }catch(e){$('result').textContent='Erro: '+e.message;}finally{busy=false;$('run').disabled=$('files').disabled=$('module').disabled=$('clear').disabled=false;renderQueue();}
 };
 </script></html>
