@@ -12,7 +12,7 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const modules=['Antecedentes','Armaduras','Armas','Bugigangas','Classes','Comércio e Despesas','Equipamentos de Aventura','Ferramentas','Idiomas','Itens Mágicos','Maestrias de Arma','Magias','Monstros','Montarias e Veículos','Raças','Subclasses','Talentos','Outros'];
+const modules=['Antecedentes','Armaduras e Escudos','Armas','Bugigangas','Classes','Comércio e Despesas','Equipamentos de Aventura','Ferramentas','Idiomas','Itens Mágicos','Maestrias de Arma','Magias','Monstros','Montarias e Veículos','Raças','Subclasses','Talentos','Regras da Casa','Maldições','Bênçãos','Encantos','Ajudantes','Talentos Raciais','Venenos','Outros'];
 for(const name of modules){const o=document.createElement('option');o.value=o.textContent=name;$('module').append(o);}
 $('l10nLanguage').value='pt';$('l10nUnits').value='metric';
 const queue=[];
