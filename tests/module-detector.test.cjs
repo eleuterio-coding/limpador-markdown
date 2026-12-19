@@ -10,8 +10,8 @@ const context={};
 vm.runInNewContext(source,context,{filename:'module-detector.js'});
 const detector=context.RPGModuleDetector;
 assert.ok(detector,'Detector ausente');
-assert.equal(detector.modules.length,24);
-assert.equal(new Set(detector.modules).size,24);
+assert.equal(detector.modules.length,25);
+assert.equal(new Set(detector.modules).size,25);
 const cases=[
 ['spells.json','Magias'],
 ['PHB_2024-spells.JSONL','Magias'],
@@ -25,7 +25,11 @@ const cases=[
 ['armaduras_e_escudos.json','Armaduras e Escudos'],
 ['shields.json','Armaduras e Escudos'],
 ['weapons.json','Armas'],
+['rules.json','Regras'],
+['regras.json','Regras'],
+['general-rules_2024.json','Regras'],
 ['house-rules.json','Regras da Casa'],
+['homebrew-rules.json','Regras da Casa'],
 ['regras-da-casa.json','Regras da Casa'],
 ['bênçãos.json','Bênçãos'],
 ['maldicoes.json','Maldições'],
