@@ -4,13 +4,13 @@
 :root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;background:#0b1421;color:#e9f0fa}*{box-sizing:border-box}body{margin:0;padding:36px 16px}main{max-width:850px;margin:auto}h1{font-size:clamp(26px,5vw,40px);margin:12px 0}p{color:#b7c5d9;line-height:1.55}.panel{background:#152237;border:1px solid #34465e;border-radius:18px;padding:25px;margin:22px 0}.buttons{display:flex;gap:12px;flex-wrap:wrap}button{border:0;border-radius:10px;background:#67c4ff;color:#081421;padding:13px 18px;font-weight:700;cursor:pointer}button.secondary{background:#2a3e59;color:white}button:disabled{opacity:.5;cursor:not-allowed}.drop{border:2px dashed #6885a6;border-radius:15px;padding:30px;text-align:center;margin:18px 0}.drop.drag{background:#24425e}input[type=file]{display:none}#status{white-space:pre-wrap}progress{width:100%;height:14px}small{color:#a6b8cd}code{color:#b5e6ff}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script></head><body><main>
-<small>FERRAMENTA INDEPENDENTE</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
+<small>FERRAMENTA INDEPENDENTE · CORREÇÃO DE METADADOS 22/12/2026</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
 <section class="panel"><div class="buttons"><button id="folderBtn">Selecionar pasta</button><button id="zipBtn" class="secondary">Selecionar ZIP</button></div>
 <input id="folder" type="file" webkitdirectory multiple><input id="zips" type="file" accept=".zip,application/zip" multiple>
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code>, metadados de cabeçalho e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
+<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code> com seus endereços, inclusive quando o URL vem na linha seguinte, além de <code>Nível/Aba:</code> e outros metadados de cabeçalho e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -24,37 +24,60 @@ function clean(s){
  const original=bom?s.slice(1):s;
  const newline=original.includes('\r\n')?'\r\n':original.includes('\r')?'\r':'\n';
  const lines=original.split(/\r\n|\n|\r/);
- const isMeta=x=>/^\s*(?:Categoria|Fonte|Raridade\s*\/\s*Aba|Source)\s*:\s*\S.*$/i.test(x);
- const isSeparator=x=>/^\s*---\s*$/.test(x);
- const titleIndex=lines.findIndex(x=>/^\s*#{1,6}\s+\S/.test(x));
- const headerStart=titleIndex>=0&&lines.slice(0,titleIndex).every(x=>!x.trim())?titleIndex+1:0;
- let headerEnd=headerStart,headerMetadata=false;
+ const sourceLine=/^\s*(?:Fonte|Source)\s*:\s*(.*)$/i;
+ const otherMeta=/^\s*(?:Categoria|Raridade\s*\/\s*Aba|N[ií]vel\s*\/\s*Aba)\s*:\s*.*$/i;
+ const urlLine=/^\s*(?:https?:\/\/|www\.|\[[^\]]+\]\(https?:\/\/)/i;
+ const urlContinuation=/^\s*[\w/?#&%+=.,:;~@-]+\s*$/;
+ const separator=/^\s*---\s*$/;
+ const remove=new Set();
+ for(let i=0;i<lines.length;i++){
+   const match=sourceLine.exec(lines[i]);
+   if(match){
+     remove.add(i);
+     if(!match[1].trim()){
+       // Fonte:/Source: may be followed by its URL on another line.
+       let j=i+1,blanks=0;
+       while(j<lines.length&&!lines[j].trim()&&blanks<2){j++;blanks++}
+       if(j<lines.length&&urlLine.test(lines[j])){
+         for(let k=i+1;k<j;k++)remove.add(k);
+         remove.add(j++);
+         while(j<lines.length){
+           if(urlLine.test(lines[j])||(
+              lines[j].trim()&&urlContinuation.test(lines[j])&&
+              !separator.test(lines[j])&&lines[j].trim().length<=160
+           )){remove.add(j++);}else break;
+         }
+       }
+     }
+   }else if(otherMeta.test(lines[i])){
+     remove.add(i);
+   }
+ }
+ // Remove only the header divider and its surrounding spacing,
+ // never unrelated thematic breaks or Markdown table separators.
+ const titleIndex=lines.findIndex(x=>/^\s{0,3}#{1,6}\s+\S/.test(x));
+ const headerStart=titleIndex>=0 && lines.slice(0,titleIndex).every(x=>!x.trim())?titleIndex+1:0;
+ let headerEnd=headerStart,headerChanged=false;
  while(headerEnd<lines.length){
-   const line=lines[headerEnd];
-   if(isMeta(line)){headerMetadata=true;headerEnd++;continue}
-   if(!line.trim()||isSeparator(line)){headerEnd++;continue}
+   if(remove.has(headerEnd)){headerChanged=true;headerEnd++;continue}
+   if(!lines[headerEnd].trim()||separator.test(lines[headerEnd])){headerEnd++;continue}
    break;
  }
- const remove=new Set();
- if(headerMetadata){
-   for(let i=headerStart;i<headerEnd;i++)if(isMeta(lines[i]))remove.add(i);
-   // A thematic break is metadata decoration only when directly associated with the header.
-   for(let i=headerStart;i<headerEnd;i++)if(isSeparator(lines[i]))remove.add(i);
- }
- // Source: lines are bibliographic labels, not game rules. Remove these regardless of header shape.
- for(let i=0;i<lines.length;i++)if(/^\s*(?:Source|Fonte)\s*:\s*.*$/i.test(lines[i]))remove.add(i);
- // Remove isolated metadata lines before the first substantive body paragraph.
- if(!headerMetadata){
-   const limit=titleIndex>=0?titleIndex+12:Math.min(lines.length,12);
-   for(let i=headerStart;i<limit;i++){
-     if(/^\s*(?:Categoria|Fonte|Raridade\s*\/\s*Aba)\s*:\s*\S.*$/i.test(lines[i]))remove.add(i);
-     else if(lines[i].trim()&&!isSeparator(lines[i]))break;
+ if(headerChanged){
+   for(let i=headerStart;i<headerEnd;i++){
+     if(!lines[i].trim()||separator.test(lines[i]))remove.add(i);
    }
  }
  if(!remove.size)return {text:s,changed:false};
- const output=lines.filter((_,i)=>!remove.has(i)).join(newline);
- const result=bom+output;
- return {text:result,changed:result!==s};
+ const kept=[];
+ for(let i=0;i<lines.length;i++){
+   if(i===headerStart&&headerChanged&&titleIndex>=0&&headerStart===titleIndex+1){
+     kept.push('');
+   }
+   if(!remove.has(i))kept.push(lines[i]);
+ }
+ const output=bom+kept.join(newline);
+ return {text:output,changed:output!==s};
 }
 
 function isWarcraftReference(value){
