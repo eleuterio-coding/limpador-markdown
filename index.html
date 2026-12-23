@@ -4,13 +4,13 @@
 :root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;background:#0b1421;color:#e9f0fa}*{box-sizing:border-box}body{margin:0;padding:36px 16px}main{max-width:850px;margin:auto}h1{font-size:clamp(26px,5vw,40px);margin:12px 0}p{color:#b7c5d9;line-height:1.55}.panel{background:#152237;border:1px solid #34465e;border-radius:18px;padding:25px;margin:22px 0}.buttons{display:flex;gap:12px;flex-wrap:wrap}button{border:0;border-radius:10px;background:#67c4ff;color:#081421;padding:13px 18px;font-weight:700;cursor:pointer}button.secondary{background:#2a3e59;color:white}button:disabled{opacity:.5;cursor:not-allowed}.drop{border:2px dashed #6885a6;border-radius:15px;padding:30px;text-align:center;margin:18px 0}.drop.drag{background:#24425e}input[type=file]{display:none}#status{white-space:pre-wrap}progress{width:100%;height:14px}small{color:#a6b8cd}code{color:#b5e6ff}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script></head><body><main>
-<small>FERRAMENTA INDEPENDENTE · PRESERVA NÍVEL/ABA E RARIDADE/ABA</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
+<small>FERRAMENTA INDEPENDENTE · FONTE E ABA NORMALIZADAS</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
 <section class="panel"><div class="buttons"><button id="folderBtn">Selecionar pasta</button><button id="zipBtn" class="secondary">Selecionar ZIP</button></div>
 <input id="folder" type="file" webkitdirectory multiple><input id="zips" type="file" accept=".zip,application/zip" multiple>
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code> com seus endereços, inclusive quando o URL vem na linha seguinte, além de <code>Categoria:</code> no cabeçalho. Campos <code>Nível/Aba:</code> e <code>Raridade/Aba:</code> são preservados e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
+<section class="panel"><h2>Como funciona a limpeza?</h2><p>Remove todas as linhas de referência <code>Fonte:</code> e <code>Source:</code> e seus URLs ou títulos bibliográficos associados, inclusive quando estão na linha seguinte. Transforma campos terminados em <code>/Aba:</code> — por exemplo, <code>Nível/Aba:</code> em <code>Nível:</code> e <code>Raridade/Aba:</code> em <code>Raridade:</code> — sem alterar os valores. Remove o campo isolado <code>Aba:</code>, usado para navegação no site.</p><p><strong>Preserva</strong> demais campos, separadores <code>---</code>, títulos, regras, tabelas e a estrutura Markdown. Conteúdo identificado como World of Warcraft (WoW) continua excluído segundo a regra específica do projeto.</p><small>O processamento acontece localmente no navegador. Os arquivos originais não são modificados.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -24,59 +24,60 @@ function clean(s){
  const original=bom?s.slice(1):s;
  const newline=original.includes('\r\n')?'\r\n':original.includes('\r')?'\r':'\n';
  const lines=original.split(/\r\n|\n|\r/);
- const sourceLine=/^\s*(?:Fonte|Source)\s*:\s*(.*)$/i;
- const otherMeta=/^\s*Categoria\s*:\s*.*$/i;
+ const sourceLabel=/^\s*(?:[-*+]\s+)?(?:\*\*)?(?:Fonte|Source)\s*:(?:\*\*)?\s*(.*)$/i;
+ const tabOnly=/^\s*(?:[-*+]\s+)?(?:\*\*)?Aba\s*:(?:\*\*)?\s*.*$/i;
+ const suffixTab=/^(\s*(?:[-*+]\s+)?)([\p{L}][\p{L}\p{N} _-]{0,70}?)\s*\/\s*Aba(\s*:\s*)(.*)$/iu;
  const urlLine=/^\s*(?:https?:\/\/|www\.|\[[^\]]+\]\(https?:\/\/)/i;
  const urlContinuation=/^\s*[\w/?#&%+=.,:;~@-]+\s*$/;
- const separator=/^\s*---\s*$/;
+ const bibliographic=/\b(?:handbook|guide|manual|sourcebook|player'?s?|dungeon|monster|tasha|xanathar|mordenkainen|caldeir[aã]o|jogador|mestre|monstros|livro|page|p[aá]gina)\b|\b(?:XPHB|XDMG|XMM|PHB|DMG|MM|MTF|XGE|TCE)\b/i;
+ const isStructure=line=>/^\s*(?:---+\s*$|#{1,6}\s|\|>|[|]|[-*+]\s|\d+[.)]\s|>|\x60{3}|~{3})/.test(line);
  const remove=new Set();
+ const replace=new Map();
  for(let i=0;i<lines.length;i++){
-   const match=sourceLine.exec(lines[i]);
-   if(match){
+   if(remove.has(i))continue;
+   const source=sourceLabel.exec(lines[i]);
+   if(source){
      remove.add(i);
-     if(!match[1].trim()){
-       // Fonte:/Source: may be followed by its URL on another line.
-       let j=i+1,blanks=0;
-       while(j<lines.length&&!lines[j].trim()&&blanks<2){j++;blanks++}
-       if(j<lines.length&&urlLine.test(lines[j])){
-         for(let k=i+1;k<j;k++)remove.add(k);
-         remove.add(j++);
-         while(j<lines.length){
-           if(urlLine.test(lines[j])||(
-              lines[j].trim()&&urlContinuation.test(lines[j])&&
-              !separator.test(lines[j])&&lines[j].trim().length<=160
-           )){remove.add(j++);}else break;
+     if(!source[1].trim()){
+       let next=i+1,empty=0;
+       while(next<lines.length&&!lines[next].trim()&&empty<2){next++;empty++}
+       if(next<lines.length){
+         const candidate=lines[next].trim();
+         const url=urlLine.test(candidate);
+         const reference=candidate.length<=160&&bibliographic.test(candidate)&&!isStructure(candidate);
+         if(url||reference){
+           for(let j=i+1;j<=next;j++)remove.add(j);
+           if(url){
+             // A URL can be physically wrapped across multiple lines.
+             let j=next+1;
+             while(j<lines.length && lines[j].trim()&&
+                   lines[j].trim().length<=120 && urlContinuation.test(lines[j]) &&
+                   !isStructure(lines[j]) && !sourceLabel.test(lines[j]) &&
+                   !tabOnly.test(lines[j]) && !suffixTab.test(lines[j])){
+               remove.add(j++);
+             }
+           }
          }
        }
      }
-   }else if(otherMeta.test(lines[i])){
-     remove.add(i);
+     continue;
+   }
+   if(tabOnly.test(lines[i])){remove.add(i);continue}
+   const match=suffixTab.exec(lines[i]);
+   if(match){
+     // Keep the original value and any whitespace following the colon.
+     replace.set(i,match[1]+match[2].trimEnd()+match[3]+match[4]);
    }
  }
- // Remove only the header divider and its surrounding spacing,
- // never unrelated thematic breaks or Markdown table separators.
- const titleIndex=lines.findIndex(x=>/^\s{0,3}#{1,6}\s+\S/.test(x));
- const headerStart=titleIndex>=0 && lines.slice(0,titleIndex).every(x=>!x.trim())?titleIndex+1:0;
- let headerEnd=headerStart,headerChanged=false;
- while(headerEnd<lines.length){
-   if(remove.has(headerEnd)){headerChanged=true;headerEnd++;continue}
-   if(!lines[headerEnd].trim()||separator.test(lines[headerEnd])){headerEnd++;continue}
-   break;
- }
- if(headerChanged){
-   for(let i=headerStart;i<headerEnd;i++){
-     if(!lines[i].trim()||separator.test(lines[i]))remove.add(i);
-   }
- }
- if(!remove.size)return {text:s,changed:false};
- const kept=[];
- for(let i=0;i<lines.length;i++){
-   if(i===headerStart&&headerChanged&&titleIndex>=0&&headerStart===titleIndex+1){
-     kept.push('');
-   }
-   if(!remove.has(i))kept.push(lines[i]);
- }
- const output=bom+kept.join(newline);
+ if(!remove.size&&!replace.size)return {text:s,changed:false};
+ const kept=lines.filter((_,i)=>!remove.has(i)).map((line,i)=>{
+   // Apply replacements by original indexes, not the filtered output index.
+   return line;
+ });
+ // Preserve the original order and exact line-ending convention.
+ const outputLines=[];
+ for(let i=0;i<lines.length;i++)if(!remove.has(i))outputLines.push(replace.get(i)??lines[i]);
+ const output=bom+outputLines.join(newline);
  return {text:output,changed:output!==s};
 }
 
