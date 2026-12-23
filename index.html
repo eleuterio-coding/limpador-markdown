@@ -4,13 +4,13 @@
 :root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;background:#0b1421;color:#e9f0fa}*{box-sizing:border-box}body{margin:0;padding:36px 16px}main{max-width:850px;margin:auto}h1{font-size:clamp(26px,5vw,40px);margin:12px 0}p{color:#b7c5d9;line-height:1.55}.panel{background:#152237;border:1px solid #34465e;border-radius:18px;padding:25px;margin:22px 0}.buttons{display:flex;gap:12px;flex-wrap:wrap}button{border:0;border-radius:10px;background:#67c4ff;color:#081421;padding:13px 18px;font-weight:700;cursor:pointer}button.secondary{background:#2a3e59;color:white}button:disabled{opacity:.5;cursor:not-allowed}.drop{border:2px dashed #6885a6;border-radius:15px;padding:30px;text-align:center;margin:18px 0}.drop.drag{background:#24425e}input[type=file]{display:none}#status{white-space:pre-wrap}progress{width:100%;height:14px}small{color:#a6b8cd}code{color:#b5e6ff}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script></head><body><main>
-<small>FERRAMENTA INDEPENDENTE · CORREÇÃO DE METADADOS 22/12/2026</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
+<small>FERRAMENTA INDEPENDENTE · PRESERVA NÍVEL/ABA E RARIDADE/ABA</small><h1>Limpador Markdown</h1><p>Selecione uma pasta completa ou arquivos ZIP. Os arquivos são processados no seu navegador, sem envio para servidores. A estrutura de subpastas é preservada.</p>
 <section class="panel"><div class="buttons"><button id="folderBtn">Selecionar pasta</button><button id="zipBtn" class="secondary">Selecionar ZIP</button></div>
 <input id="folder" type="file" webkitdirectory multiple><input id="zips" type="file" accept=".zip,application/zip" multiple>
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code> com seus endereços, inclusive quando o URL vem na linha seguinte, além de <code>Nível/Aba:</code> e outros metadados de cabeçalho e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
+<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code> com seus endereços, inclusive quando o URL vem na linha seguinte, além de <code>Categoria:</code> no cabeçalho. Campos <code>Nível/Aba:</code> e <code>Raridade/Aba:</code> são preservados e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -25,7 +25,7 @@ function clean(s){
  const newline=original.includes('\r\n')?'\r\n':original.includes('\r')?'\r':'\n';
  const lines=original.split(/\r\n|\n|\r/);
  const sourceLine=/^\s*(?:Fonte|Source)\s*:\s*(.*)$/i;
- const otherMeta=/^\s*(?:Categoria|Raridade\s*\/\s*Aba|N[ií]vel\s*\/\s*Aba)\s*:\s*.*$/i;
+ const otherMeta=/^\s*Categoria\s*:\s*.*$/i;
  const urlLine=/^\s*(?:https?:\/\/|www\.|\[[^\]]+\]\(https?:\/\/)/i;
  const urlContinuation=/^\s*[\w/?#&%+=.,:;~@-]+\s*$/;
  const separator=/^\s*---\s*$/;
