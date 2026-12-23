@@ -10,7 +10,7 @@
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Somente metadados do cabeçalho (<code>Categoria:</code>, <code>Fonte:</code>, <code>Raridade/Aba:</code>), o separador <code>---</code> associado e linhas isoladas <code>Source:</code> de arquivos que tenham esse cabeçalho. Títulos, regras, tabelas e conteúdo restante são preservados.</p><small>Arquivos não Markdown são ignorados. Os originais nunca são modificados. Confira uma amostra antes de utilizar o resultado.</small></section></main>
+<section class="panel"><h2>O que é removido?</h2><p>Metadados bibliográficos identificados (<code>Categoria:</code>, <code>Fonte:</code>, <code>Raridade/Aba:</code>), o separador <code>---</code> associado e linhas isoladas <code>Source:</code> de arquivos que tenham esse cabeçalho. Títulos, regras, tabelas e conteúdo restante são preservados.</p><small>Arquivos não Markdown são ignorados. Os originais nunca são modificados. Confira uma amostra antes de utilizar o resultado.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -19,7 +19,43 @@ const decoder=new TextDecoder('utf-8',{fatal:true}),encoder=new TextEncoder();
 function safePath(p){p=p.replace(/\\/g,'/');if(p.startsWith('/')||/^[A-Za-z]:/.test(p))return null;const a=p.split('/').filter(Boolean);return a.some(x=>x==='.'||x==='..')?null:a.join('/')}
 function update(){const n=[...selected.keys()].filter(p=>/\.md$/i.test(p)).length;$('count').textContent=n+' arquivo(s) Markdown pronto(s) para limpeza.';$('run').disabled=!n||busy;$('reset').disabled=!selected.size||busy;$('folderBtn').disabled=busy;$('zipBtn').disabled=busy}
 function add(items){for(const x of items){const p=safePath(x.path);if(p&&!p.startsWith('__MACOSX/'))selected.set(p,{...x,path:p})}update()}
-function clean(s){const lines=s.split(/(?<=\n)/),head=lines.findIndex(x=>/^#\s+\S/.test(x));if(head<0||lines.slice(0,head).some(x=>x.trim()))return {text:s,changed:false};let i=head+1,found=false;const metadata=/^\s*(?:Categoria|Fonte|Raridade\/Aba):\s*.+\s*$/i;while(i<lines.length){const t=lines[i].trim();if(!t||metadata.test(t)||t==='---'){if(metadata.test(t))found=true;i++}else break}if(!found)return {text:s,changed:false};const body=lines.slice(i).filter(x=>!/^\s*Source:\s*.+\s*$/i.test(x.trim()));const result=lines.slice(0,head+1).join('').replace(/\s*$/,'')+'\n\n'+body.join('').replace(/^\n+/,'');return {text:result,changed:result!==s}}
+function clean(s){
+ const bom=s.startsWith('\uFEFF')?'\uFEFF':'';
+ const original=bom?s.slice(1):s;
+ const newline=original.includes('\r\n')?'\r\n':original.includes('\r')?'\r':'\n';
+ const lines=original.split(/\r\n|\n|\r/);
+ const isMeta=x=>/^\s*(?:Categoria|Fonte|Raridade\s*\/\s*Aba|Source)\s*:\s*\S.*$/i.test(x);
+ const isSeparator=x=>/^\s*---\s*$/.test(x);
+ const titleIndex=lines.findIndex(x=>/^\s*#{1,6}\s+\S/.test(x));
+ const headerStart=titleIndex>=0&&lines.slice(0,titleIndex).every(x=>!x.trim())?titleIndex+1:0;
+ let headerEnd=headerStart,headerMetadata=false;
+ while(headerEnd<lines.length){
+   const line=lines[headerEnd];
+   if(isMeta(line)){headerMetadata=true;headerEnd++;continue}
+   if(!line.trim()||isSeparator(line)){headerEnd++;continue}
+   break;
+ }
+ const remove=new Set();
+ if(headerMetadata){
+   for(let i=headerStart;i<headerEnd;i++)if(isMeta(lines[i]))remove.add(i);
+   // A thematic break is metadata decoration only when directly associated with the header.
+   for(let i=headerStart;i<headerEnd;i++)if(isSeparator(lines[i]))remove.add(i);
+ }
+ // Source: lines are bibliographic labels, not game rules. Remove these regardless of header shape.
+ for(let i=0;i<lines.length;i++)if(/^\s*Source\s*:\s*\S.*$/i.test(lines[i]))remove.add(i);
+ // Remove isolated metadata lines before the first substantive body paragraph.
+ if(!headerMetadata){
+   const limit=titleIndex>=0?titleIndex+12:Math.min(lines.length,12);
+   for(let i=headerStart;i<limit;i++){
+     if(/^\s*(?:Categoria|Fonte|Raridade\s*\/\s*Aba)\s*:\s*\S.*$/i.test(lines[i]))remove.add(i);
+     else if(lines[i].trim()&&!isSeparator(lines[i]))break;
+   }
+ }
+ if(!remove.size)return {text:s,changed:false};
+ const output=lines.filter((_,i)=>!remove.has(i)).join(newline);
+ const result=bom+output;
+ return {text:result,changed:result!==s};
+}
 async function addFolder(files){add([...files].filter(f=>f.name.toLowerCase().endsWith('.md')).map(f=>({path:f.webkitRelativePath||f.name,read:()=>f.arrayBuffer()})));$('status').textContent='Pasta carregada.'}
 async function addZips(files){if(!window.JSZip){$('status').textContent='JSZip indisponível. Recarregue com conexão à internet.';return}busy=true;update();try{for(const f of files){$('status').textContent='Lendo '+f.name;const zip=await JSZip.loadAsync(f);const items=[];zip.forEach((path,obj)=>{if(!obj.dir&&path.toLowerCase().endsWith('.md'))items.push({path,read:()=>obj.async('arraybuffer')})});add(items)}$('status').textContent='ZIP importado.'}catch(e){$('status').textContent='Falha ao ler ZIP: '+e.message}finally{busy=false;update()}}
 $('folderBtn').onclick=()=>$('folder').click();$('zipBtn').onclick=()=>$('zips').click();$('folder').onchange=e=>addFolder(e.target.files);$('zips').onchange=e=>addZips(e.target.files);$('reset').onclick=()=>{selected.clear();$('status').textContent='';update()};
