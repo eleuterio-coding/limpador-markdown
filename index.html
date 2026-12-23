@@ -10,7 +10,7 @@
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Metadados bibliográficos identificados (<code>Categoria:</code>, <code>Fonte:</code>, <code>Raridade/Aba:</code>), o separador <code>---</code> associado e linhas isoladas <code>Source:</code> de arquivos que tenham esse cabeçalho. Títulos, regras, tabelas e conteúdo restante são preservados.</p><small>Arquivos não Markdown são ignorados. Os originais nunca são modificados. Confira uma amostra antes de utilizar o resultado.</small></section></main>
+<section class="panel"><h2>O que é removido?</h2><p>Todas as linhas isoladas <code>Fonte:</code> e <code>Source:</code> em qualquer posição, além de metadados bibliográficos identificados (<code>Categoria:</code>, <code>Fonte:</code>, <code>Raridade/Aba:</code>), o separador <code>---</code> associado e linhas isoladas <code>Source:</code> de arquivos que tenham esse cabeçalho. Títulos, regras, tabelas e conteúdo restante são preservados.</p><small>Arquivos não Markdown são ignorados. Os originais nunca são modificados. Confira uma amostra antes de utilizar o resultado.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -42,7 +42,7 @@ function clean(s){
    for(let i=headerStart;i<headerEnd;i++)if(isSeparator(lines[i]))remove.add(i);
  }
  // Source: lines are bibliographic labels, not game rules. Remove these regardless of header shape.
- for(let i=0;i<lines.length;i++)if(/^\s*Source\s*:\s*\S.*$/i.test(lines[i]))remove.add(i);
+ for(let i=0;i<lines.length;i++)if(/^\s*(?:Source|Fonte)\s*:\s*.*$/i.test(lines[i]))remove.add(i);
  // Remove isolated metadata lines before the first substantive body paragraph.
  if(!headerMetadata){
    const limit=titleIndex>=0?titleIndex+12:Math.min(lines.length,12);
