@@ -26,9 +26,9 @@ function clean(s){
  const lines=original.split(/\r\n|\n|\r/);
  const sourceLabel=/^\s*(?:[-*+]\s+)?(?:\*\*)?(?:Fonte|Source)\s*:(?:\*\*)?\s*(.*)$/i;
  const tabOnly=/^\s*(?:[-*+]\s+)?(?:\*\*)?Aba\s*:(?:\*\*)?\s*.*$/i;
- const suffixTab=/^(\s*(?:[-*+]\s+)?)([\p{L}][\p{L}\p{N} _-]{0,70}?)\s*\/\s*Aba(\s*:\s*)(.*)$/iu;
+ const suffixTab=/^(\s*(?:[-*+]\s+)?)(\*\*)?([\p{L}][\p{L}\p{N} _-]{0,70}?)\s*\/\s*Aba(\s*:\s*)(\*\*)?(.*)$/iu;
  const urlLine=/^\s*(?:https?:\/\/|www\.|\[[^\]]+\]\(https?:\/\/)/i;
- const urlContinuation=/^\s*[\w/?#&%+=.,:;~@-]+\s*$/;
+ const urlContinuation=/^\s*[\w/?#&%+=.,:;~@-]*[/?#&%+=.,:;~@-][\w/?#&%+=.,:;~@-]*\s*$/;
  const bibliographic=/\b(?:handbook|guide|manual|sourcebook|player'?s?|dungeon|monster|tasha|xanathar|mordenkainen|caldeir[aã]o|jogador|mestre|monstros|livro|page|p[aá]gina)\b|\b(?:XPHB|XDMG|XMM|PHB|DMG|MM|MTF|XGE|TCE)\b/i;
  const isStructure=line=>/^\s*(?:---+\s*$|#{1,6}\s|\|>|[|]|[-*+]\s|\d+[.)]\s|>|\x60{3}|~{3})/.test(line);
  const remove=new Set();
@@ -44,7 +44,7 @@ function clean(s){
        if(next<lines.length){
          const candidate=lines[next].trim();
          const url=urlLine.test(candidate);
-         const reference=candidate.length<=160&&bibliographic.test(candidate)&&!isStructure(candidate);
+         const reference=candidate.length<=160&&!isStructure(candidate)&&!sourceLabel.test(candidate)&&!tabOnly.test(candidate)&&!suffixTab.test(candidate)&&!/[.!?]\s*$/.test(candidate);
          if(url||reference){
            for(let j=i+1;j<=next;j++)remove.add(j);
            if(url){
@@ -66,14 +66,10 @@ function clean(s){
    const match=suffixTab.exec(lines[i]);
    if(match){
      // Keep the original value and any whitespace following the colon.
-     replace.set(i,match[1]+match[2].trimEnd()+match[3]+match[4]);
+     replace.set(i,match[1]+(match[2]||'')+match[3].trimEnd()+match[4]+(match[5]||'')+match[6]);
    }
  }
  if(!remove.size&&!replace.size)return {text:s,changed:false};
- const kept=lines.filter((_,i)=>!remove.has(i)).map((line,i)=>{
-   // Apply replacements by original indexes, not the filtered output index.
-   return line;
- });
  // Preserve the original order and exact line-ending convention.
  const outputLines=[];
  for(let i=0;i<lines.length;i++)if(!remove.has(i))outputLines.push(replace.get(i)??lines[i]);
