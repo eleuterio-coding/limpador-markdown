@@ -10,7 +10,7 @@
 <div class="drop" id="drop">Arraste aqui arquivos Markdown (.md), pastas inteiras ou arquivos ZIP. A limpeza começa automaticamente.<br><small>Para preservar subpastas, prefira “Selecionar pasta”.</small></div>
 <p id="count">Nenhum arquivo selecionado.</p><button id="run" disabled>Limpar e baixar ZIP</button> <button id="reset" class="secondary" disabled>Limpar seleção</button>
 <p><progress id="progress" value="0" max="100" hidden></progress></p><p id="status" role="status"></p></section>
-<section class="panel"><h2>O que é removido?</h2><p>Todas as linhas isoladas <code>Fonte:</code> e <code>Source:</code> em qualquer posição, além de metadados bibliográficos identificados (<code>Categoria:</code>, <code>Fonte:</code>, <code>Raridade/Aba:</code>), o separador <code>---</code> associado e linhas isoladas <code>Source:</code> de arquivos que tenham esse cabeçalho. Títulos, regras, tabelas e conteúdo restante são preservados.</p><small>Arquivos não Markdown são ignorados. Os originais nunca são modificados. Confira uma amostra antes de utilizar o resultado.</small></section></main>
+<section class="panel"><h2>O que é removido?</h2><p>Linhas <code>Fonte:</code> e <code>Source:</code>, metadados de cabeçalho e <strong>todo conteúdo identificado como World of Warcraft (WoW)</strong>. Arquivos dedicados a Warcraft são descartados; em arquivos mistos, seções, parágrafos, itens de lista e linhas de tabelas identificados como WoW são excluídos. Regras de outros sistemas são preservadas.</p><small>Termos genéricos como orc, elfo e horda não são considerados prova de WoW. O processamento acontece no navegador, sem modificar seus arquivos originais.</small></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -56,6 +56,108 @@ function clean(s){
  const result=bom+output;
  return {text:result,changed:result!==s};
 }
+
+function isWarcraftReference(value){
+  // Only universe-specific identifiers: generic fantasy vocabulary is deliberately excluded.
+  return /\b(?:worl(?:d)?[\s_-]*of[\s_-]*warcraft|warcraft|wow|wowhead|wowpedia|wowwiki|warcraftlogs|azeroth|kalimdor|northrend|pandaria|orgrimmar|stormwind|ironforge|undercity|teldrassil|durotar|quel['’_-]?thalas|silvermoon[\s_-]*city|eastern[\s_-]*kingdoms|jaina[\s_-]*proudmoore|sylvanas[\s_-]*windrunner|arthas[\s_-]*menethil|illidan[\s_-]*stormrage|anduin[\s_-]*wrynn|garrosh[\s_-]*hellscream|thrall[\s_-]*of[\s_-]*warcraft|burning[\s_-]*crusade|wrath[\s_-]*of[\s_-]*the[\s_-]*lich[\s_-]*king)\b/i.test(value);
+}
+function stripWarcraft(source,path){
+  const exclude=()=>({text:'',changed:true,excluded:true});
+  if(isWarcraftReference(path))return exclude();
+  const bom=source.startsWith('\uFEFF')?'\uFEFF':'';
+  const original=bom?source.slice(1):source;
+  const newline=original.includes('\r\n')?'\r\n':original.includes('\r')?'\r':'\n';
+  const lines=original.split(/\r\n|\n|\r/);
+  const heading=line=>/^\s{0,3}(#{1,6})\s+(.+?)\s*$/.exec(line);
+  const sourceLabel=line=>/^\s*(?:Fonte|Source)\s*:/i.test(line);
+  const firstHeading=lines.findIndex(line=>Boolean(heading(line)));
+  if(firstHeading>=0&&isWarcraftReference(heading(lines[firstHeading])[2]))return exclude();
+  const sourceIndices=lines.map((line,i)=>sourceLabel(line)?i:-1).filter(i=>i>=0);
+  if(sourceIndices.length===1 && isWarcraftReference(lines[sourceIndices[0]]) &&
+     sourceIndices[0]<Math.max(firstHeading+1,0)+12)return exclude();
+  // Remove an explicitly Warcraft-themed heading and all its subordinate content.
+  // A Source/Fonte label can also delimit a themed subsection without a heading.
+  const scoped=[];
+  let hiddenHeading=0,hiddenSource=false,sourceLevel=0,currentLevel=0;
+  for(const line of lines){
+    const h=heading(line);
+    if(h){
+      const level=h[1].length;
+      if(hiddenHeading && level<=hiddenHeading)hiddenHeading=0;
+      if(hiddenSource && level<=sourceLevel)hiddenSource=false;
+      if(!hiddenHeading)currentLevel=level;
+      if(isWarcraftReference(h[2])&&!hiddenHeading)hiddenHeading=level;
+    }
+    if(hiddenHeading)continue;
+    if(sourceLabel(line)){
+      if(isWarcraftReference(line)){hiddenSource=true;sourceLevel=currentLevel;continue}
+      hiddenSource=false;
+    }
+    if(hiddenSource)continue;
+    scoped.push(line);
+  }
+  const result=[];
+  const isFence=line=>/^\s{0,3}([~\x60]{3,})/.exec(line);
+  const isBullet=line=>/^(\s*)(?:[-*+]|\d+[.)])\s+/.exec(line);
+  const isTable=line=>/^\s*\|/.test(line);
+  const isBlockStart=line=>Boolean(isFence(line)||isBullet(line)||isTable(line)||heading(line));
+  for(let i=0;i<scoped.length;){
+    const line=scoped[i];
+    if(!line.trim()){result.push(line);i++;continue}
+    const fence=isFence(line);
+    if(fence){
+      let j=i+1;
+      const token=fence[1],char=token[0];
+      const close=new RegExp('^\\s{0,3}'+(char==='\x60'?'\\x60':'~')+'{'+token.length+',}\\s*$');
+      while(j<scoped.length&&!close.test(scoped[j]))j++;
+      if(j<scoped.length)j++;
+      const block=scoped.slice(i,j);
+      if(!block.some(isWarcraftReference))result.push(...block);
+      i=j;continue;
+    }
+    if(isTable(line)){
+      let j=i+1;
+      while(j<scoped.length&&isTable(scoped[j]))j++;
+      const table=scoped.slice(i,j);
+      if(!isWarcraftReference(table[0])){
+        result.push(...table.filter(row=>!isWarcraftReference(row)));
+      }
+      i=j;continue;
+    }
+    const bullet=isBullet(line);
+    if(bullet){
+      let j=i+1;
+      const indent=bullet[1].length;
+      while(j<scoped.length){
+        const next=scoped[j],nextBullet=isBullet(next);
+        if(nextBullet&&nextBullet[1].length<=indent)break;
+        if(heading(next)||isTable(next)||isFence(next))break;
+        if(!next.trim()){
+          const following=scoped[j+1];
+          if(!following || !following.trim() || /^\s*$/.test(following))break;
+          const followingBullet=isBullet(following);
+          if(followingBullet && followingBullet[1].length<=indent)break;
+          if(!/^\s+/.test(following))break;
+        }else if(!/^\s+/.test(next) && !nextBullet)break;
+        j++;
+      }
+      const item=scoped.slice(i,j);
+      if(!item.some(isWarcraftReference))result.push(...item);
+      i=j;continue;
+    }
+    if(heading(line)){result.push(line);i++;continue}
+    let j=i+1;
+    while(j<scoped.length && scoped[j].trim() && !isBlockStart(scoped[j]))j++;
+    const paragraph=scoped.slice(i,j);
+    if(!paragraph.some(isWarcraftReference))result.push(...paragraph);
+    i=j;
+  }
+  let output=result.join(newline);
+  // Discard files that contain no substantive text after the removal.
+  if(output!==original && !output.replace(/^\s{0,3}#{1,6}\s+.*$/gm,'').trim())return exclude();
+  const text=bom+output;
+  return {text,changed:text!==source,excluded:false};
+}
 async function addFolder(files){add([...files].filter(f=>f.name.toLowerCase().endsWith('.md')).map(f=>({path:f.webkitRelativePath||f.name,read:()=>f.arrayBuffer()})));$('status').textContent='Pasta carregada.'}
 async function addZips(files){if(!window.JSZip){$('status').textContent='JSZip indisponível. Recarregue com conexão à internet.';return}busy=true;update();try{for(const f of files){$('status').textContent='Lendo '+f.name;const zip=await JSZip.loadAsync(f);const items=[];zip.forEach((path,obj)=>{if(!obj.dir&&path.toLowerCase().endsWith('.md'))items.push({path,read:()=>obj.async('arraybuffer')})});add(items)}$('status').textContent='ZIP importado.'}catch(e){$('status').textContent='Falha ao ler ZIP: '+e.message}finally{busy=false;update()}}
 $('folderBtn').onclick=()=>$('folder').click();$('zipBtn').onclick=()=>$('zips').click();$('folder').onchange=e=>addFolder(e.target.files);$('zips').onchange=e=>addZips(e.target.files);$('reset').onclick=()=>{selected.clear();$('status').textContent='';update()};
@@ -83,5 +185,5 @@ drop.ondrop=async e=>{
  }catch(err){$('status').textContent='Não foi possível ler os arquivos: '+err.message}
  finally{busy=false;update()}
 };
-$('run').onclick=async()=>{if(!window.JSZip){$('status').textContent='Biblioteca ZIP indisponível.';return}busy=true;update();$('progress').hidden=false;let changed=0;try{const zip=new JSZip(),files=[...selected.values()];for(let i=0;i<files.length;i++){const f=files[i],bytes=await f.read();if(/\.md$/i.test(f.path)){const source=decoder.decode(bytes),result=clean(source);if(result.changed)changed++;zip.file(f.path,result.changed?encoder.encode(result.text):bytes)}else { continue; }$('progress').value=Math.round((i+1)/files.length*85);if(i%20===0)await new Promise(r=>setTimeout(r,0))}const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},m=>{$('progress').value=85+Math.round(m.percent*.15)});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='markdown-limpos.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Concluído: '+files.length+' arquivos Markdown, '+changed+' alterados. Download iniciado.'}catch(e){$('status').textContent='Erro: '+e.message+'. Nenhum original foi alterado.'}finally{busy=false;update()}};
+$('run').onclick=async()=>{if(!window.JSZip){$('status').textContent='Biblioteca ZIP indisponível.';return}busy=true;update();$('progress').hidden=false;let changed=0,excluded=0,kept=0;try{const zip=new JSZip(),files=[...selected.values()].filter(f=>/\.md$/i.test(f.path));for(let i=0;i<files.length;i++){const f=files[i],bytes=await f.read();const source=decoder.decode(bytes),warcraft=stripWarcraft(source,f.path);if(warcraft.excluded){excluded++}else{const result=clean(warcraft.text);if(warcraft.changed||result.changed)changed++;zip.file(f.path,(warcraft.changed||result.changed)?encoder.encode(result.text):bytes);kept++}$('progress').value=Math.round((i+1)/files.length*85);if(i%20===0)await new Promise(r=>setTimeout(r,0))}if(!kept){$('status').textContent='Todos os '+excluded+' arquivos foram excluídos por conter apenas conteúdo identificado como WoW. Nenhum ZIP gerado.';return}const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},m=>{$('progress').value=85+Math.round(m.percent*.15)});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='markdown-limpos.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Concluído: '+kept+' Markdown mantidos, '+changed+' limpos e '+excluded+' arquivos WoW excluídos. Download iniciado.'}catch(e){$('status').textContent='Erro: '+e.message+'. Nenhum original foi alterado.'}finally{busy=false;update()}};
 </script></body></html>
